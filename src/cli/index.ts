@@ -49,10 +49,11 @@ interface ScanFramesArgs {
 }
 
 interface ParsedArgs {
-  command: 'stdio' | 'daemon' | 'version' | 'help' | 'operation' | 'scan-frames'
+  command: 'stdio' | 'daemon' | 'version' | 'help' | 'operation' | 'scan-frames' | 'storyline'
   operation?: CoreApiOperation
   paramsJson?: string
   scanFrames?: ScanFramesArgs
+  storylineDirectory?: string
 }
 
 function parseScanFramesArgs(rest: string[]): ScanFramesArgs | null {
@@ -108,6 +109,9 @@ function parseArgs(argv: string[]): ParsedArgs {
   if (head === '--help' || head === '-h' || head === 'help') return { command: 'help' }
   if (head === 'version' || head === '--version' || head === '-v') return { command: 'version' }
   if (head === 'daemon') return { command: 'daemon' }
+  if (head === 'storyline') {
+    return { command: 'storyline', storylineDirectory: rest.length === 2 && !rest[1].startsWith('-') ? rest[1] : undefined }
+  }
   if (head === 'scan-frames') {
     return { command: 'scan-frames', scanFrames: parseScanFramesArgs(rest.slice(1)) ?? undefined }
   }
@@ -126,6 +130,7 @@ Usage:
   spectra daemon                Exec the GUI-session daemon (dist/daemon/server.js)
   spectra <operation> [json]    Forward a CoreApi operation to the running daemon
   spectra scan-frames <input>   Pre-publish secret/privacy scan of a recording's frames
+  spectra storyline <directory>  Open the default storyline editor's local server
   spectra version               Print { apiVersion, daemonVersion } from the contract
   spectra --help                Show this message
 
@@ -155,6 +160,7 @@ Examples:
   spectra scan-frames demo.mp4 --fps 2 --out report.json
   spectra scan-frames demo.mp4 --fps 30 --range-ms 12000:18000 --range-ms 41000:56000
   spectra scan-frames screenshot.png --allow '/Users/tyrone.*'
+  spectra storyline .spectra/campaigns/my-video
 `
 
 /** Resolve the compiled BE daemon entry (dist/daemon/server.js). */
@@ -342,6 +348,20 @@ async function main(): Promise<void> {
     case 'scan-frames':
       process.exit(await runScanFrames(args.scanFrames))
       return
+    case 'storyline': {
+      if (!args.storylineDirectory) {
+        process.stderr.write('Usage: spectra storyline <campaign-directory>\n')
+        process.exitCode = 1
+        return
+      }
+      const { startStorylineWorkbench } = await import('../storyline/workbench.js')
+      const workbench = await startStorylineWorkbench(args.storylineDirectory)
+      process.stdout.write(`Spectra storyline editor: ${workbench.url}\nCampaign: ${workbench.directory}\nStop with Ctrl+C.\n`)
+      const stop = () => { workbench.server.close(); workbench.server.closeAllConnections() }
+      process.once('SIGINT', stop)
+      process.once('SIGTERM', stop)
+      return
+    }
   }
 }
 

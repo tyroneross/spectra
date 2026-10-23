@@ -32,7 +32,8 @@
     "README.md",
     "LICENSE",
     "docs/story-studio.md",
-    "examples/"
+    "examples/",
+    "templates/"
   ],
   "scripts": {
     "build": "tsc",

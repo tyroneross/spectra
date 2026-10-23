@@ -1,0 +1,156 @@
+import { createServer, type ServerResponse } from 'node:http'
+import { createHash, randomUUID } from 'node:crypto'
+import { constants } from 'node:fs'
+import { mkdir, open, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { basename, join, resolve } from 'node:path'
+import { z } from 'zod'
+
+const beatSchema = z.object({
+  id: z.string().min(1).max(100),
+  role: z.string().max(4000), time: z.string().max(4000),
+  message: z.string().max(4000).refine(value => value.trim().length > 0, 'Each beat needs a key message.'),
+  description: z.string().max(4000), purpose: z.string().max(4000),
+}).passthrough()
+
+export const narrativeSchema = z.object({
+  schemaVersion: z.literal(1), campaign: z.string().min(1).max(200),
+  title: z.string().max(500).refine(value => value.trim().length > 0, 'Enter a storyline title.'), savedAt: z.string().nullable().optional(),
+  beats: z.array(beatSchema).max(50),
+}).passthrough().superRefine((value, ctx) => {
+  if (new Set(value.beats.map(beat => beat.id)).size !== value.beats.length) {
+    ctx.addIssue({ code: 'custom', message: 'Every beat needs a unique ID.' })
+  }
+})
+export type Narrative = z.infer<typeof narrativeSchema>
+
+const digest = (value: string) => '"' + createHash('sha256').update(value).digest('hex') + '"'
+
+async function readNarrative(path: string): Promise<string | null> {
+  try {
+    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW)
+    try {
+      const stat = await file.stat()
+      if (!stat.isFile() || stat.size > 256 * 1024) throw new Error('Narrative must be a regular JSON file under 256 KiB.')
+      return await file.readFile('utf8')
+    } finally { await file.close() }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+}
+
+export function narrativeMarkdown(narrative: Narrative): string {
+  const lines = [`# ${narrative.title}`, '', '`narrative.json` is the source of truth.', '']
+  narrative.beats.forEach((beat, index) => {
+    lines.push(`${index + 1}. **${beat.role || 'Beat'} — ${beat.message}**${beat.time ? ` (${beat.time})` : ''}`,
+      `   - Viewer sees: ${beat.description || 'Not specified.'}`,
+      `   - Purpose: ${beat.purpose || 'Not specified.'}`, '')
+  })
+  return lines.join('\n') + '\n'
+}
+
+async function atomicWrite(path: string, contents: string): Promise<void> {
+  const temporary = path + '.' + randomUUID() + '.tmp'
+  try {
+    await writeFile(temporary, contents, { flag: 'wx', mode: 0o600 })
+    await rename(temporary, path)
+  } finally { await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error }) }
+}
+
+/** A campaign-scoped browser editor. Never starts the capture daemon or renders video. */
+export async function startStorylineWorkbench(directory: string, port = 0) {
+  const root = resolve(directory)
+  await mkdir(root, { recursive: true })
+  const jsonPath = join(root, 'narrative.json')
+  const template = await readFile(new URL('../../templates/storyline-workbench.html', import.meta.url), 'utf8')
+  const initial: Narrative = {
+    schemaVersion: 1, campaign: basename(root), title: 'Untitled storyline', savedAt: null, beats: [],
+  }
+  // Fail early on corrupt/unsupported input. Opening must never replace an existing narrative.
+  const existing = await readNarrative(jsonPath)
+  if (existing !== null) narrativeSchema.parse(JSON.parse(existing))
+  let origin = ''
+  let pending = Promise.resolve()
+  const reply = (res: ServerResponse, code: number, body: unknown, headers = {}) => {
+    res.writeHead(code, {
+      'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff', ...headers,
+    })
+    res.end(JSON.stringify(body))
+  }
+  const server = createServer(async (req, res) => {
+    try {
+      if (req.headers.host !== new URL(origin).host) return reply(res, 403, { error: 'Unexpected host.' })
+      if (req.url === '/' && req.method === 'GET') {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        })
+        return res.end(template)
+      }
+      if (req.url !== '/api/narrative') return reply(res, 404, { error: 'Not found.' })
+      if (req.method === 'GET') {
+        const raw = await readNarrative(jsonPath)
+        const narrative = raw === null ? initial : narrativeSchema.parse(JSON.parse(raw))
+        return reply(res, 200, { narrative, revision: digest(raw ?? ''), storageKey: digest(root) })
+      }
+      if (req.method !== 'PUT') return reply(res, 405, { error: 'Method not allowed.' })
+      if (req.headers.origin !== origin) return reply(res, 403, { error: 'Save from the workbench origin only.' })
+      if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
+        return reply(res, 415, { error: 'Expected application/json.' })
+      }
+      const chunks: Buffer[] = []
+      let length = 0
+      for await (const chunk of req) {
+        length += chunk.length
+        if (length > 256 * 1024) return reply(res, 413, { error: 'Narrative exceeds 256 KiB.' })
+        chunks.push(Buffer.from(chunk))
+      }
+      const narrative = narrativeSchema.parse(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      // Serialize saves from this editor, then re-read disk to detect edits from another tab/tool.
+      const save = async () => {
+        const lockPath = join(root, '.narrative-save.lock')
+        const lock = await open(lockPath, 'wx', 0o600).catch(error => {
+          if (error.code === 'EEXIST') return null
+          throw error
+        })
+        if (!lock) return reply(res, 409, { error: 'Another workbench is saving. Your draft is kept; retry. If a previous save was interrupted, check the campaign’s .narrative-save.lock before removing it.' })
+        let code = 200
+        let result: unknown
+        try {
+          const raw = await readNarrative(jsonPath)
+          if (req.headers['if-match'] !== digest(raw ?? '')) {
+            code = 409
+            result = { error: 'The narrative changed on disk. Your draft is kept. Download it before reloading to compare.' }
+          } else {
+            narrative.savedAt = new Date().toISOString()
+            const contents = JSON.stringify(narrative, null, 2) + '\n'
+            await atomicWrite(jsonPath, contents)
+            let warning: string | undefined
+            try { await atomicWrite(join(root, 'narrative.md'), narrativeMarkdown(narrative)) }
+            catch { warning = 'Narrative JSON saved; Markdown could not be refreshed.' }
+            result = { narrative, revision: digest(contents), warning }
+          }
+        } finally {
+          await lock.close()
+          await unlink(lockPath)
+        }
+        reply(res, code, result)
+      }
+      const result = pending.then(save)
+      pending = result.catch(() => {})
+      await result
+    } catch (error) {
+      if (!res.headersSent) reply(res, 400, { error: error instanceof z.ZodError ? error.issues.map(issue => issue.message).join(' ') : (error as Error).message })
+    }
+  })
+  await new Promise<void>((done, reject) => {
+    server.once('error', reject)
+    server.listen(port, '127.0.0.1', () => { server.removeListener('error', reject); done() })
+  })
+  const address = server.address()
+  if (!address || typeof address === 'string') throw new Error('No workbench address.')
+  origin = `http://127.0.0.1:${address.port}`
+  return { server, url: origin + '/', directory: root }
+}

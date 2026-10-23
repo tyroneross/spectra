@@ -37,7 +37,7 @@ Explainers usually sell the problem to colder viewers. Demos usually prove the s
 3. **CONCEPT** — create three distinct routes: proof-led, problem-led, and transformation-led.
 4. **SELECT** — score all three with fixed weights: audience 20, clarity 15, proof 20, differentiation 15, emotion 10, conversion 10, feasibility 10.
 5. **EVIDENCE** — classify every material claim as directly demonstrated, supported source, customer evidence, inferred, or unsupported. Remove unsupported claims; do not phrase inference as fact.
-6. **STORYBOARD** — align timed visual and audio/text tracks. Map each claim to a source or shot. Use one promise, one proof sequence, and one CTA.
+6. **STORYBOARD** — align timed visual and audio/text tracks. Map each claim to a source or shot. Use one promise, one proof sequence, and one CTA. Show and edit the narrative with Spectra's default Storyline Workbench (`spectra storyline <campaign-directory>`), using the `narrative.json` beat contract in [story-builder](../story-builder/SKILL.md). Open the returned local URL in the host browser/Canvas. Keep campaign content in data, not copied editor HTML. Capture instructions remain optional before production.
 7. **PRODUCE** — capture real product behavior through current Spectra operations; preserve the clean source.
 8. **ENHANCE** — tighten relevance, pacing, readability, audio, framing, captions, poster frame, and channel export.
 9. **AUDIT** — score the 15-dimension rubric in `references/creative-loop.md`. Ready requires at least 65/75 and zero blockers.
@@ -56,6 +56,8 @@ diagnosis.md
 concepts.md
 claim-ledger.md
 script.md
+narrative.json
+narrative.md
 storyboard.md
 production-plan.md
 audit.md

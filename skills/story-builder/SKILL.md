@@ -8,6 +8,20 @@ user-invocable: false
 
 Create the editable story and its sources, render it, then inspect the encoded result. Spectra keeps its real-app capture, voiceover, design presets, zoom, spotlight and audio tools. The composer adds a common clock and flexible generated scenes. No fixed scene template or external animation dependency is required.
 
+## Default storyline presentation and editing
+
+Use Spectra's shipped **Storyline Workbench** whenever showing or editing a storyline. Start `spectra storyline <campaign-directory>` and open the returned loopback URL in the host's browser or Canvas. Use `et view open <url>` in Easy Terminal. Keep the server running while the user edits; stop it when the editing session ends. Do not generate a replacement editor or copy a prior campaign's HTML.
+
+If `spectra` is not on PATH, invoke `node <Spectra-package-root>/bin/spectra storyline <absolute-campaign-directory>` from the installed package or source checkout. Resolve that package root from this skill's location; do not assume the current project is the Spectra repository.
+
+The canonical presentation template is `templates/storyline-workbench.html`. It shows draggable numbered beats with a visible key message and expandable role, timing, description and purpose fields; arrow controls support keyboard reordering. It also supports add/remove, reset to the last saved version, draft download, and comparison with the storyline loaded at editor open.
+
+Read `<campaign-directory>/narrative.json` before starting when it exists. Preserve its campaign-specific text and additional metadata. New campaigns open empty; never seed another product's story. The narrative contract is `{schemaVersion:1,campaign,title,savedAt,beats:[{id,role,time,message,description,purpose}]}`. Each ID is unique and each saved beat needs a key message. Saving writes authoritative `narrative.json` and a derived `narrative.md`; browser recovery is explicitly separate from project saves. A conflicting external edit keeps the working draft for download and comparison.
+
+After storyline review, offer capture instructions as an optional pre-production step. The user may skip them. Narrative beats describe the story; capture instructions describe actions in the app. The editor does not start recording or rendering. Translate the reviewed narrative into the executable `story.json` contract below; `narrative.json` is not a compose input.
+
+## Production workflow
+
 1. State audience, learning goal, one governing message, facts and evidence. Define each scene's purpose, claim boundary, entry state, exit state, duration and source. Keep real product facts distinct from illustrative film choices. Use `product-marketing` for marketing strategy and `video-design` for pacing/design; educational structure follows the learning goal.
 2. Capture real behavior using `content-capture` / `host-walkthrough`. Use existing `polish-script` to frame, zoom and caption app footage. A story capture scene can also contain `source.polish` with a beat script and `cool`, `warm` or `bold` preset. Its script has no title, actions or sound: create explicit opening scenes and use master SFX instead. Never recreate a product UI and label it captured proof.
 3. Author arbitrary offline HTML/CSS/SVG/canvas in a dedicated scene folder. Expose `window.renderFrame(ms, {width, height, props})`; set the complete visible state on every call. It may return a promise. Use only the supplied time, not timers, playback, live fetches or accumulated deltas. Spectra freezes Date/performance, seeds random per time, waits for fonts/images and checks a repeated seek. The check catches common mistakes; it does not certify every frame. Bundle fonts/assets locally for reproducibility.

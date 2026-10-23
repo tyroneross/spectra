@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spectra’s default editor for campaign storylines.">
+  <title>Spectra Storyline Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20x%3D%2250%22%20y%3D%2252%22%20font-size%3D%2276%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3E%E2%96%B6%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    body,h1,h2,h3,p,ol,ul,dl,dd{margin:0}
+    button,input,textarea{font:inherit}
+    button{color:inherit}
+    html{scroll-behavior:smooth}
+    body{min-width:320px;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+    :root[data-theme="light"] body{background:#f2efe9;color:#171a1f}
+    .shell{width:min(1180px,calc(100% - 40px));margin:auto;padding:32px 0 90px}
+    .topbar{display:flex;justify-content:space-between;gap:28px;align-items:flex-start;padding:34px 38px;border:1px solid var(--line);border-radius:24px;background:var(--raised);box-shadow:var(--shadow)}
+    .eyebrow,.section-kicker,.label{font-size:.72rem;font-weight:780;letter-spacing:.13em;line-height:1.2;text-transform:uppercase}
+    .eyebrow,.section-kicker{color:var(--accent)}
+    h1{margin-top:10px;font-size:clamp(2.2rem,5.5vw,4.7rem);font-weight:760;letter-spacing:-.06em;line-height:.94}
+    .intro{max-width:710px;margin-top:18px;color:var(--muted);font-size:1rem}
+    .save-state{display:flex;min-width:240px;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+    .save-dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px var(--success-soft)}
+    .save-state[data-dirty="true"] .save-dot{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+    .save-title{font-size:.86rem;font-weight:760}.save-detail{margin-top:2px;color:var(--muted);font-size:.75rem}
+    .workspace-toolbar{position:sticky;z-index:8;top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:22px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--raised) 92%,transparent);box-shadow:0 10px 34px rgba(27,31,36,.08);backdrop-filter:blur(16px)}
+    .toolbar-group{display:flex;flex-wrap:wrap;gap:9px}
+    .button{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:11px;background:var(--raised);font-size:.84rem;font-weight:720;cursor:pointer;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+    .button:hover{border-color:var(--line-strong);transform:translateY(-1px)}.button:active{transform:translateY(0)}
+    .button.primary{border-color:var(--primary);background:var(--primary);color:#fff}.button.primary:hover{border-color:var(--primary-hover);background:var(--primary-hover)}
+    .button.ghost{background:transparent}.button.danger{color:var(--danger)}.button.small{min-height:34px;padding:6px 10px;font-size:.75rem}
+    .button[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+    .summary-card{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .summary-value{margin-top:5px;font-size:1.35rem;font-weight:760;letter-spacing:-.03em}.summary-note{margin-top:3px;color:var(--muted);font-size:.78rem}
+    .outline-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:44px 0 18px}
+    h2{margin-top:7px;font-size:clamp(1.8rem,3.5vw,3rem);letter-spacing:-.045em;line-height:1}
+    .outline-heading>p{max-width:420px;color:var(--muted);font-size:.88rem;text-align:right}
+    .beats{display:grid;gap:12px;padding:0;list-style:none}
+    .beat{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--raised);overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease,opacity .15s ease}
+    .beat:hover{border-color:var(--line-strong);box-shadow:0 12px 34px rgba(27,31,36,.06)}
+    .beat.dragging{opacity:.45;border-color:var(--accent)}.beat.drag-target{border-top:4px solid var(--accent)}
+    .beat-summary{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:22px;align-items:center;padding:22px 24px}
+    .beat-number{display:flex;align-items:center;gap:12px;padding-right:20px;border-right:1px solid var(--line)}
+    .drag-handle{display:grid;width:30px;height:42px;place-items:center;border:0;border-radius:8px;background:var(--raised);color:var(--ink);font-size:1.15rem;cursor:grab}
+    .drag-handle:active{cursor:grabbing}.number{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:2.65rem;font-weight:780;letter-spacing:-.08em;line-height:1}
+    .message-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:7px}.role-chip{padding:4px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-size:.68rem;font-weight:780;letter-spacing:.09em;text-transform:uppercase}.timecode{color:var(--quiet);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.73rem}
+    h3{max-width:760px;font-size:clamp(1.22rem,2.25vw,1.82rem);font-weight:710;letter-spacing:-.035em;line-height:1.12}
+    .card-actions{display:flex;gap:7px;align-items:center}.icon-button{display:grid;width:36px;height:36px;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--ink);cursor:pointer}.icon-button:hover{border-color:var(--line-strong);color:var(--ink)}.expand-button{min-width:92px}
+    .details{display:none;padding:0 24px 24px}.beat.expanded .details{display:block}.edit-panel{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px;border-top:1px solid var(--line);border-radius:0 0 18px 18px;background:var(--surface)}
+    .field{display:grid;gap:7px}.field.wide{grid-column:1/-1}.field label{color:var(--muted);font-size:.73rem;font-weight:740;letter-spacing:.08em;text-transform:uppercase}
+    input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--ink);padding:11px 12px;outline:none}textarea{min-height:96px;resize:vertical}
+    input:hover,textarea:hover{border-color:var(--line-strong)}input:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent)}
+    .field-help{color:var(--quiet);font-size:.72rem}.detail-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;grid-column:1/-1;padding-top:4px}
+    .remove-confirm{display:flex;align-items:center;gap:8px;color:var(--danger);font-size:.78rem;font-weight:680}
+    .empty-state{padding:56px 24px;border:1px dashed var(--line-strong);border-radius:20px;text-align:center;background:var(--surface)}.empty-state h3{margin:auto}.empty-state p{margin:10px auto 20px;max-width:500px;color:var(--muted)}
+    .compare{margin-top:54px;padding:30px;border:1px solid var(--line);border-radius:22px;background:var(--raised)}.compare[hidden]{display:none}
+    .compare-header{display:flex;justify-content:space-between;gap:24px;align-items:start}.compare-intro{max-width:650px;margin-top:10px;color:var(--muted)}
+    .delta-summary{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.delta-chip{padding:7px 10px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:.76rem;font-weight:700}.delta-chip.changed{background:var(--accent-soft);color:var(--accent-ink)}
+    .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.version{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.version-title{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:14px}.version-title h3{font-size:1.05rem}.version-title span{color:var(--quiet);font-size:.72rem}
+    .version ol{display:grid;gap:8px;padding:0;list-style:none}.version li{display:grid;grid-template-columns:28px 1fr;gap:9px;padding:9px 0;border-top:1px solid var(--line);font-size:.82rem}.version li:first-child{border-top:0}.version-index{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:760}
+    .delta-list{display:grid;gap:9px;margin-top:16px;padding:0;list-style:none}.delta-item{padding:12px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:.8rem}.delta-item strong{display:block;color:var(--accent-ink);margin-bottom:3px}.delta-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.84rem;text-align:center}
+    .guardrails{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;margin-top:34px;padding:30px;border-radius:20px;background:var(--teal-soft)}.guardrails h2{color:var(--teal)}.guardrails ul{display:grid;gap:12px;padding:0;list-style:none}.guardrails li{position:relative;padding-left:20px;color:var(--muted);font-size:.88rem}.guardrails li::before{content:"—";position:absolute;left:0;color:var(--accent);font-weight:800}
+    footer{display:flex;justify-content:space-between;gap:20px;padding:26px 4px 0;color:var(--quiet);font-size:.76rem}
+    .toast-region{position:fixed;z-index:20;right:22px;bottom:22px;display:grid;gap:10px;width:min(360px,calc(100% - 44px));pointer-events:none}.toast{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--success);border-radius:12px;background:var(--raised);box-shadow:var(--shadow);font-size:.84rem;font-weight:650;animation:toast-in .2s ease}.toast.warning{border-left-color:var(--accent)}.toast.error{border-left-color:var(--danger)}
+    @keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    @media(max-width:900px){.topbar{grid-template-columns:1fr}.save-state{min-width:0}.beat-summary{grid-template-columns:86px 1fr}.card-actions{grid-column:2}.compare-grid,.guardrails{grid-template-columns:1fr}}
+    @media(max-width:650px){.workspace-toolbar{position:static}.shell{width:min(100% - 22px,1180px);padding-top:12px}.topbar{padding:26px 22px;flex-direction:column}.save-state{width:100%}.workspace-toolbar{top:6px}.toolbar-group{width:100%}.toolbar-group .button{flex:1}.summary{grid-template-columns:1fr}.outline-heading{align-items:start;flex-direction:column}.outline-heading>p{text-align:left}.beat-summary{grid-template-columns:1fr;padding:18px}.beat-number{border-right:0;border-bottom:1px solid var(--line);padding:0 0 13px}.card-actions{grid-column:1;justify-content:flex-start}.details{padding:0 14px 14px}.edit-panel{grid-template-columns:1fr;padding:18px}.detail-actions{align-items:flex-start;flex-direction:column}.compare{padding:22px 16px}.compare-header{flex-direction:column}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    @media print{.workspace-toolbar,.card-actions,.drag-handle,.theme-control,.toast-region,.detail-actions{display:none!important}.beat .details,.compare{display:block!important}body{background:#fff;color:#111}.shell{width:100%;padding:0}.topbar,.beat,.compare{box-shadow:none;break-inside:avoid}}
+
+    :root,:root[data-theme="dark"]{color-scheme:dark;--page:#09090b;--surface:#141416;--raised:#18181b;--ink:#fafafa;--muted:#b4b4bc;--quiet:#b4b4bc;--line:#3f3f46;--line-strong:#71717a;--accent:#a5b4fc;--accent-hover:#c7d2fe;--primary:#4f46e5;--primary-hover:#4338ca;--accent-soft:#26233e;--accent-ink:#c7d2fe;--teal:#c7d2fe;--teal-soft:#20202a;--danger:#fda4af;--danger-soft:#3b2228;--success:#6ee7b7;--success-soft:#1a3028;--focus:#a5b4fc;--shadow:none}
+    :root[data-theme="light"]{color-scheme:light;--page:#f4f4f5;--surface:#fafafa;--raised:#fff;--ink:#18181b;--muted:#52525b;--quiet:#62626b;--line:#d4d4d8;--line-strong:#a1a1aa;--accent:#4f46e5;--primary:#4f46e5;--primary-hover:#4338ca;--accent-soft:#eef2ff;--accent-ink:#3730a3;--teal:#3730a3;--teal-soft:#eef2ff;--danger:#be123c;--success:#047857;--success-soft:#d1fae5;--focus:#4f46e5}
+    :root[data-theme="dark"] body,:root[data-theme="light"] body{background:var(--page);color:var(--ink)}
+    .topbar{border-radius:14px;box-shadow:none}.topbar>div:first-child{flex:1;min-width:0}h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.05}.save-state{min-width:0;max-width:270px;flex-shrink:0}.save-detail{overflow-wrap:anywhere}.workspace-toolbar{border-radius:12px;box-shadow:none}.beat{border-radius:12px}.message{min-width:0}.message h3,.version li span,.delta-item{overflow-wrap:anywhere}.edit-panel{min-width:0}.field{min-width:0}.notice{padding:20px;margin-block:20px;border:1px solid var(--accent);border-radius:12px}.notice p{margin-bottom:12px}.remove-confirm{flex-wrap:wrap}.icon-button:disabled{opacity:.5;cursor:default}
+    @media(max-width:900px){.topbar{flex-direction:column}.save-state{max-width:none;width:100%}.version-title{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Spectra · Storyline workbench</p>
+        <h1>Build the story you want to tell.</h1>
+        <label class="field" for="narrative-title" style="margin-top:24px">Storyline title<input id="narrative-title" maxlength="500" disabled></label>
+        <p class="intro">Reorder, rewrite, remove, or add narrative beats. The key message stays visible; expand any card to edit its supporting details.</p>
+      </div>
+      <div class="save-state" id="save-state" data-dirty="false" aria-live="polite">
+        <span class="save-dot" aria-hidden="true"></span>
+        <div><p class="save-title" id="save-title">Loading narrative</p><p class="save-detail" id="save-detail">Checking the project files</p></div>
+      </div>
+    </header>
+
+    <nav class="workspace-toolbar" aria-label="Narrative actions">
+      <div class="toolbar-group">
+        <button class="button primary" type="button" id="save-button" disabled>Save narrative</button>
+        <button class="button" type="button" id="add-button" disabled>＋ Add card</button>
+        <button class="button" type="button" id="download-button" disabled>Download draft</button>
+        <button class="button" type="button" id="compare-button" disabled aria-expanded="false" aria-controls="compare-panel">Compare before / after</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="button ghost" type="button" id="reset-button" disabled>Reset working draft</button>
+        <button class="button ghost theme-control" type="button" id="theme-button" aria-label="Toggle light and dark theme">◐ Theme</button>
+      </div>
+    </nav>
+
+    <section class="summary" aria-label="Narrative status">
+      <article class="summary-card"><p class="label">Working order</p><p class="summary-value" id="card-count">0 cards</p><p class="summary-note">Numbers update automatically.</p></article>
+      <article class="summary-card"><p class="label">Saved delta</p><p class="summary-value" id="change-count">No changes</p><p class="summary-note">Compared with the outline at editor open.</p></article>
+      <article class="summary-card"><p class="label">Storage</p><p class="summary-value" id="storage-value">Checking…</p><p class="summary-note" id="storage-note">Looking for the project save service.</p></article>
+    </section>
+
+    <section aria-labelledby="outline-title">
+      <div class="outline-heading">
+        <div><p class="section-kicker">Working narrative</p><h2 id="outline-title">Arrange the message.</h2></div>
+        <p>Drag the grip to reorder. Keyboard users can use the arrow buttons. Expand a card to edit every field.</p>
+      </div>
+      <div class="notice" id="load-error" hidden role="alert"><p id="load-error-message"></p><button class="button" onclick="location.reload()">Retry loading</button></div>
+      <div class="notice" id="recovery" hidden><p>An unsaved browser draft is available for this campaign. Review it before saving over project files.</p><button class="button" id="restore-draft">Restore browser draft</button> <button class="button" id="discard-draft">Keep project version</button></div>
+      <ol class="beats" id="beats-list"></ol>
+    </section>
+
+    <section class="compare" id="compare-panel" aria-labelledby="compare-title" hidden>
+      <div class="compare-header">
+        <div><p class="section-kicker">Saved comparison</p><h2 id="compare-title">Before and after</h2><p class="compare-intro">The left side is the storyline as it was when this editor opened. The right side is your last saved version. Save the working draft to update this comparison.</p></div>
+        <button class="button small" type="button" id="close-compare">Close comparison</button>
+      </div>
+      <div class="delta-summary" id="delta-summary"></div>
+      <div class="compare-grid">
+        <article class="version"><div class="version-title"><h3>Before · Opened</h3><span>At editor open</span></div><ol id="before-list"></ol></article>
+        <article class="version"><div class="version-title"><h3>After · Saved</h3><span id="saved-at-label">Not saved yet</span></div><ol id="after-list"></ol></article>
+      </div>
+      <ul class="delta-list" id="delta-list" aria-label="Saved changes"></ul>
+    </section>
+
+    <section class="guardrails" aria-labelledby="guardrails-title">
+      <div><p class="section-kicker">Claim boundaries</p><h2 id="guardrails-title">Keep the story credible.</h2></div>
+      <ul><li>State one key message per beat.</li><li>Describe what the viewer sees and why it belongs in the story.</li><li>Support product claims with evidence before production.</li></ul>
+    </section>
+    <footer><p>Spectra storyline workbench</p><p id="storage-footer">Private production artifact · project files are the source of truth</p></footer>
+  </main>
+  <div class="toast-region" id="toast-region" aria-live="assertive" aria-atomic="true"></div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      var STORAGE_KEY=null;
+      var THEME_KEY="spectra-storyline-theme-v1";
+      var fields=["role","time","message","description","purpose"];
+      var baseline=[];
+      var state={draft:[],saved:[],savedAt:null,title:"",metadata:{},revision:null,loaded:false,saving:false,expanded:{},pendingRemove:null,dirty:false,dragId:null,resetPending:false,fileSaveAvailable:false};
+
+      var list=document.getElementById("beats-list");
+      var saveButton=document.getElementById("save-button");
+      var addButton=document.getElementById("add-button");
+      var compareButton=document.getElementById("compare-button");
+      var comparePanel=document.getElementById("compare-panel");
+      var resetButton=document.getElementById("reset-button");
+
+      function clone(value){return JSON.parse(JSON.stringify(value))}
+      function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(char){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]})}
+      function indexOfCard(id){return state.draft.findIndex(function(card){return card.id===id})}
+      function cardById(id){return state.draft.find(function(card){return card.id===id})}
+      function formatTime(iso){if(!iso)return"Not saved yet";try{return new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(iso))}catch(error){return"Saved locally"}}
+      function setDirty(value){
+        state.dirty=value;
+        document.getElementById("save-state").dataset.dirty=String(value);
+        document.getElementById("save-title").textContent=value?"Unsaved changes":state.loaded?(state.savedAt?"Saved to project files":"New storyline · Not saved"):"Could not load storyline";
+        document.getElementById("save-detail").textContent=value?"Save to update narrative.json and narrative.md":state.savedAt?"Last saved "+formatTime(state.savedAt):"No project files written yet";
+        saveButton.disabled=!value||state.saving||!state.loaded;
+        saveButton.textContent=state.saving?"Saving…":"Save narrative";
+        if(value&&STORAGE_KEY){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({cards:state.draft,title:state.title,revision:state.revision}))}catch(error){document.getElementById("save-detail").textContent="Unsaved draft in this tab only. Download a copy if saving fails."}}
+      }
+      function toast(message,type){
+        var region=document.getElementById("toast-region");
+        var node=document.createElement("div");
+        node.className="toast "+(type||"");
+        node.setAttribute("role","status");
+        node.textContent=message;
+        region.replaceChildren(node);
+        window.setTimeout(function(){node.remove()},3400);
+      }
+      function setStorageMode(fileSaveAvailable){
+        state.fileSaveAvailable=fileSaveAvailable;
+        document.getElementById("storage-value").textContent=fileSaveAvailable?"Project files":"Browser draft";
+        document.getElementById("storage-note").textContent=fileSaveAvailable?"Writes narrative.json and narrative.md for Codex, Claude, and Spectra.":"Open this editor with spectra storyline <campaign-directory>.";
+        document.getElementById("storage-footer").textContent=fileSaveAvailable?"Private production artifact · narrative.json is the source of truth":"Private production artifact · browser recovery only";
+      }
+      async function load(){
+        addButton.disabled=true;
+        document.getElementById("download-button").disabled=true;
+        document.getElementById("narrative-title").disabled=true;
+        try{
+          var response=await fetch("/api/narrative",{cache:"no-store"});
+          var result=await response.json();
+          if(!response.ok)throw new Error(result.error||"Could not load the storyline.");
+          var narrative=result.narrative;
+          state.metadata=clone(narrative);state.title=narrative.title;
+          state.saved=clone(narrative.beats);state.draft=clone(narrative.beats);baseline=clone(narrative.beats);
+          state.savedAt=narrative.savedAt||null;state.revision=result.revision;state.loaded=true;
+          STORAGE_KEY="spectra-storyline-draft-"+result.storageKey;
+          document.getElementById("narrative-title").value=state.title;
+          document.title=narrative.title+" · Spectra";
+          addButton.disabled=false;resetButton.disabled=false;compareButton.disabled=false;document.getElementById("download-button").disabled=false;document.getElementById("narrative-title").disabled=false;
+          setStorageMode(true);
+          try{
+            var stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+            if(stored&&Array.isArray(stored.cards)&&stored.cards.length<=50&&typeof stored.title==="string"&&stored.cards.every(function(c){return c&&typeof c.id==="string"&&fields.every(function(f){return typeof c[f]==="string"})})){
+              document.getElementById("recovery").hidden=false;
+              document.getElementById("restore-draft").onclick=function(){state.draft=clone(stored.cards);state.title=stored.title;document.getElementById("narrative-title").value=state.title;state.dirty=true;render();document.getElementById("recovery").hidden=true;toast("Browser draft restored. Review it before saving.","warning")};
+              document.getElementById("discard-draft").onclick=function(){try{localStorage.removeItem(STORAGE_KEY)}catch(error){}document.getElementById("recovery").hidden=true;};
+            }
+            var theme=localStorage.getItem(THEME_KEY);if(theme==="light"||theme==="dark")document.documentElement.dataset.theme=theme;
+          }catch(error){toast("Browser recovery is unavailable. Project files loaded normally.","warning")}
+        }catch(error){
+          setStorageMode(false);document.getElementById("load-error").hidden=false;document.getElementById("load-error-message").textContent=error.message||"Could not load the storyline. Retry or restart the workbench.";
+        }
+        render();renderComparison();setDirty(false);
+      }
+      function render(){
+        if(!state.loaded){list.innerHTML="";return;}
+        if(!state.draft.length){
+          list.innerHTML='<li class="empty-state"><h3>No cards in the narrative.</h3><p>Add a card to start a new message sequence. The outline at editor open remains available in the before view.</p><button class="button primary" type="button" data-action="add-empty">＋ Add the first card</button></li>';
+        }else{
+          list.innerHTML=state.draft.map(function(card,index){return cardTemplate(card,index)}).join(""); // nosec: cardTemplate escapes every interpolated field through escapeHtml (line 185)
+        }
+        document.getElementById("card-count").textContent=state.draft.length+" "+(state.draft.length===1?"card":"cards");
+        updateSavedDelta();
+        setDirty(state.dirty);
+      }
+      function cardTemplate(card,index){
+        var expanded=!!state.expanded[card.id];
+        var pending=state.pendingRemove===card.id;
+        return '<li class="beat '+(expanded?"expanded":"")+'" data-card-id="'+escapeHtml(card.id)+'">'+
+          '<div class="beat-summary">'+
+            '<div class="beat-number"><button class="drag-handle" type="button" draggable="true" data-action="drag" aria-label="Drag card '+(index+1)+' to reorder" title="Drag to reorder">⠿</button><span class="number">'+String(index+1).padStart(2,"0")+'</span></div>'+
+            '<div class="message"><div class="message-meta"><span class="role-chip">'+escapeHtml(card.role||"Untitled beat")+'</span><span class="timecode">'+escapeHtml(card.time||"Timing not set")+'</span></div><h3 id="message-'+escapeHtml(card.id)+'">'+escapeHtml(card.message||"Untitled key message")+'</h3></div>'+
+            '<div class="card-actions"><button class="icon-button" type="button" data-action="up" aria-label="Move card '+(index+1)+' up" '+(index===0?"disabled":"")+'>↑</button><button class="icon-button" type="button" data-action="down" aria-label="Move card '+(index+1)+' down" '+(index===state.draft.length-1?"disabled":"")+'>↓</button><button class="button small expand-button" type="button" data-action="expand" aria-expanded="'+expanded+'" aria-controls="details-'+escapeHtml(card.id)+'">'+(expanded?"Collapse":"Edit details")+'</button></div>'+
+          '</div>'+
+          '<div class="details" id="details-'+escapeHtml(card.id)+'">'+
+            '<div class="edit-panel">'+
+              fieldTemplate(card,"role","Beat role","Short label such as Recognition or Proof",false)+
+              fieldTemplate(card,"time","Timing","Example: 00:12–00:20",false)+
+              fieldTemplate(card,"message","Key message","This stays visible when the card is collapsed.",true)+
+              fieldTemplate(card,"description","Description","What the viewer sees in this beat.",true)+
+              fieldTemplate(card,"purpose","Purpose","Why this beat belongs in the story.",true)+
+              '<div class="detail-actions">'+
+                '<p class="field-help">Edits stay in the working draft until you select Save narrative.</p>'+
+                (pending?'<div class="remove-confirm">Remove this card?<button class="button small danger" type="button" data-action="confirm-remove">Yes, remove</button><button class="button small" type="button" data-action="cancel-remove">Cancel</button></div>':'<button class="button small danger" type="button" data-action="remove">Remove card</button>')+
+              '</div>'+
+            '</div>'+
+          '</div>'+
+        '</li>';
+      }
+      function fieldTemplate(card,key,label,help,wide){
+        var textarea=key==="message"||key==="description"||key==="purpose";
+        var id=card.id+"-"+key;
+        return '<div class="field '+(wide?"wide":"")+'"><label for="'+escapeHtml(id)+'">'+label+'</label>'+
+          (textarea?'<textarea id="'+escapeHtml(id)+'" data-field="'+key+'" maxlength="4000">'+escapeHtml(card[key])+'</textarea>':'<input id="'+escapeHtml(id)+'" data-field="'+key+'" value="'+escapeHtml(card[key])+'" maxlength="4000">')+
+          '<p class="field-help">'+help+'</p></div>';
+      }
+      function moveCard(id,toIndex,source){
+        var from=indexOfCard(id);if(from<0)return;
+        var bounded=Math.max(0,Math.min(toIndex,state.draft.length-1));if(from===bounded)return;
+        var moved=state.draft.splice(from,1)[0];state.draft.splice(bounded,0,moved);
+        state.dirty=true;render();toast("Card moved to position "+(bounded+1)+(source?" using "+source:"")+".","warning");
+      }
+      function focusCard(id){var item=Array.from(list.children).find(function(el){return el.dataset.cardId===id});if(item)item.querySelector(".expand-button").focus()}
+      function addCard(){
+        if(state.draft.length>=50){toast("A storyline supports up to 50 beats.","error");return;}
+        var id="beat-"+crypto.randomUUID();
+        state.draft.push({id:id,role:"",time:"",message:"",description:"",purpose:""});
+        state.expanded[id]=true;state.dirty=true;render();
+        var input=document.getElementById(id+"-message");if(input){input.focus();input.select()}
+        toast("New card added at position "+state.draft.length+".","warning");
+      }
+      function draftPayload(){return Object.assign({},state.metadata,{schemaVersion:1,title:state.title,beats:clone(state.draft)})}
+      async function save(){
+        if(state.saving||!state.loaded)return;
+        if(!state.title.trim()){document.getElementById("narrative-title").focus();toast("Enter a storyline title before saving.","error");return;}
+        var invalid=state.draft.findIndex(function(card){return!card.message.trim()});
+        if(invalid>=0){state.expanded[state.draft[invalid].id]=true;render();document.getElementById(state.draft[invalid].id+"-message").focus();toast("Card "+(invalid+1)+" needs a key message before saving.","error");return;}
+        var payload=draftPayload();state.saving=true;setDirty(true);
+        try{
+          var response=await fetch("/api/narrative",{method:"PUT",headers:{"Content-Type":"application/json","If-Match":state.revision},body:JSON.stringify(payload)});
+          var result=await response.json();
+          if(!response.ok)throw new Error(result.error||"Project save failed. Your draft is kept.");
+          state.saved=clone(result.narrative.beats);state.savedAt=result.narrative.savedAt;state.revision=result.revision;state.metadata=clone(result.narrative);
+          // Edits made during the request remain unsaved; never clear newer work.
+          state.dirty=JSON.stringify(state.draft)!==JSON.stringify(payload.beats)||state.title!==payload.title;
+          if(!state.dirty){state.title=result.narrative.title;document.getElementById("narrative-title").value=state.title;try{localStorage.removeItem(STORAGE_KEY)}catch(error){}}
+          document.title=state.title+" · Spectra";setStorageMode(true);renderComparison();
+          toast(result.warning||"Saved narrative.json and narrative.md.",result.warning?"warning":undefined);
+        }catch(error){state.dirty=true;toast(error.message||"Could not save. Your draft is kept; download a copy before reloading.","error");}
+        finally{state.saving=false;render();setDirty(state.dirty);}
+      }
+      function downloadDraft(){
+        var url=URL.createObjectURL(new Blob([JSON.stringify(draftPayload(),null,2)+"\n"],{type:"application/json"}));
+        var a=document.createElement("a");a.href=url;a.download="narrative-draft.json";a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+      }
+      function resetWorking(){
+        if(!state.resetPending){
+          state.resetPending=true;resetButton.textContent="Confirm reset";resetButton.classList.add("danger");
+          toast("Select Confirm reset to replace the working draft with the last saved version.","warning");
+          window.setTimeout(function(){if(state.resetPending){state.resetPending=false;resetButton.textContent="Reset working draft";resetButton.classList.remove("danger")}},5000);
+          return;
+        }
+        state.resetPending=false;state.draft=clone(state.saved);state.title=state.metadata.title;document.getElementById("narrative-title").value=state.title;state.expanded={};state.pendingRemove=null;state.dirty=false;
+        try{localStorage.removeItem(STORAGE_KEY)}catch(error){}
+        resetButton.textContent="Reset working draft";resetButton.classList.remove("danger");render();
+        toast("Working draft reset to the last saved version.","warning");
+      }
+      function savedChanges(){
+        var baseMap=new Map(baseline.map(function(card,index){return[card.id,{card:card,index:index}]}));
+        var savedMap=new Map(state.saved.map(function(card,index){return[card.id,{card:card,index:index}]}));
+        var changes=[];
+        baseline.forEach(function(card,index){
+          var found=savedMap.get(card.id);
+          if(!found){changes.push({type:"removed",title:"Removed original card "+(index+1),detail:card.message});return}
+          if(found.index!==index)changes.push({type:"moved",title:"Moved “"+card.message+"”",detail:"Position "+(index+1)+" → "+(found.index+1)});
+          fields.forEach(function(field){if(card[field]!==found.card[field])changes.push({type:"edited",title:"Edited "+field+" in card "+(found.index+1),detail:(card[field]||"Empty")+" → "+(found.card[field]||"Empty")})});
+        });
+        state.saved.forEach(function(card,index){if(!baseMap.has(card.id))changes.push({type:"added",title:"Added card "+(index+1),detail:card.message})});
+        return changes;
+      }
+      function updateSavedDelta(){
+        var changes=savedChanges();
+        document.getElementById("change-count").textContent=changes.length?changes.length+" "+(changes.length===1?"change":"changes"):"No changes";
+      }
+      function renderVersion(target,cards){
+        document.getElementById(target).innerHTML=cards.length?cards.map(function(card,index){return'<li><span class="version-index">'+String(index+1).padStart(2,"0")+'</span><span>'+escapeHtml(card.message||"Untitled key message")+'</span></li>'}).join(""):'<li><span>—</span><span>No cards saved.</span></li>';
+      }
+      function renderComparison(){
+        var changes=savedChanges();
+        var counts={added:0,removed:0,moved:0,edited:0};
+        changes.forEach(function(change){counts[change.type]++});
+        document.getElementById("delta-summary").innerHTML=["added","removed","moved","edited"].map(function(type){var count=counts[type];return'<span class="delta-chip '+(count?"changed":"")+'">'+count+" "+type+'</span>'}).join("");
+        renderVersion("before-list",baseline);renderVersion("after-list",state.saved);
+        document.getElementById("saved-at-label").textContent=state.savedAt?"Saved "+formatTime(state.savedAt):"Original loaded";
+        document.getElementById("delta-list").innerHTML=changes.length?changes.map(function(change){return'<li class="delta-item"><strong>'+escapeHtml(change.title)+'</strong>'+escapeHtml(change.detail)+'</li>'}).join(""):'<li class="delta-empty">The saved narrative matches the outline at editor open.</li>';
+      }
+      function toggleCompare(force){
+        var open=typeof force==="boolean"?force:comparePanel.hidden;
+        comparePanel.hidden=!open;compareButton.setAttribute("aria-expanded",String(open));
+        compareButton.textContent=open?"Hide comparison":"Compare before / after";
+        if(open){renderComparison();comparePanel.scrollIntoView({behavior:"smooth",block:"start"});toast("Showing the original and last saved narrative.")}
+      }
+      function toggleTheme(){
+        var root=document.documentElement;var current=root.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var next=current==="dark"?"light":"dark";root.dataset.theme=next;
+        try{localStorage.setItem(THEME_KEY,next)}catch(error){}
+        toast(next.charAt(0).toUpperCase()+next.slice(1)+" theme applied.");
+      }
+
+      list.addEventListener("click",function(event){
+        var button=event.target.closest("[data-action]");if(!button)return;
+        var action=button.dataset.action;if(action==="add-empty"){addCard();return}
+        var item=button.closest(".beat");if(!item)return;var id=item.dataset.cardId;var index=indexOfCard(id);
+        if(action==="expand"){state.expanded[id]=!state.expanded[id];state.pendingRemove=null;render();if(state.expanded[id])toast("Card "+(index+1)+" details opened.");return}
+        if(action==="up"){moveCard(id,index-1,"the up control");focusCard(id);return}
+        if(action==="down"){moveCard(id,index+1,"the down control");focusCard(id);return}
+        if(action==="remove"){state.pendingRemove=id;state.expanded[id]=true;render();toast("Removal needs confirmation.","warning");return}
+        if(action==="cancel-remove"){state.pendingRemove=null;render();toast("Card removal canceled.");return}
+        if(action==="confirm-remove"){var message=cardById(id).message;state.draft.splice(index,1);state.pendingRemove=null;delete state.expanded[id];state.dirty=true;render();toast("Removed card "+(index+1)+": "+message,"warning")}
+      });
+      list.addEventListener("input",function(event){
+        var field=event.target.dataset.field;if(!field)return;var item=event.target.closest(".beat");var card=cardById(item.dataset.cardId);if(!card)return;
+        card[field]=event.target.value;state.dirty=true;setDirty(true);
+        if(field==="message"){var heading=item.querySelector("h3");heading.textContent=event.target.value||"Untitled key message"}
+        if(field==="role"){item.querySelector(".role-chip").textContent=event.target.value||"Untitled beat"}
+        if(field==="time"){item.querySelector(".timecode").textContent=event.target.value||"Timing not set"}
+      });
+      list.addEventListener("change",function(event){if(event.target.dataset.field){var item=event.target.closest(".beat");toast("Card "+(indexOfCard(item.dataset.cardId)+1)+" updated in the working draft.","warning")}});
+      list.addEventListener("dragstart",function(event){
+        var handle=event.target.closest('[data-action="drag"]');if(!handle)return;var item=handle.closest(".beat");state.dragId=item.dataset.cardId;item.classList.add("dragging");event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",state.dragId);
+      });
+      list.addEventListener("dragover",function(event){
+        if(!state.dragId)return;event.preventDefault();var target=event.target.closest(".beat");list.querySelectorAll(".drag-target").forEach(function(node){node.classList.remove("drag-target")});if(target&&target.dataset.cardId!==state.dragId)target.classList.add("drag-target");
+      });
+      list.addEventListener("drop",function(event){
+        if(!state.dragId)return;event.preventDefault();var target=event.target.closest(".beat");if(target&&target.dataset.cardId!==state.dragId)moveCard(state.dragId,indexOfCard(target.dataset.cardId),"drag and drop");state.dragId=null;
+      });
+      list.addEventListener("dragend",function(){state.dragId=null;list.querySelectorAll(".dragging,.drag-target").forEach(function(node){node.classList.remove("dragging","drag-target")})});
+
+      document.getElementById("narrative-title").addEventListener("input",function(event){state.title=event.target.value;setDirty(true)});
+      document.getElementById("download-button").addEventListener("click",downloadDraft);
+      saveButton.addEventListener("click",save);addButton.addEventListener("click",addCard);compareButton.addEventListener("click",function(){toggleCompare()});
+      document.getElementById("close-compare").addEventListener("click",function(){toggleCompare(false)});
+      resetButton.addEventListener("click",resetWorking);document.getElementById("theme-button").addEventListener("click",toggleTheme);
+      window.addEventListener("beforeunload",function(event){if(state.dirty){event.preventDefault();event.returnValue=""}});
+
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -2,6 +2,24 @@
 
 Spectra can combine app recordings, authored HTML motion, and imported renders into one video. Capture still uses the real app. Generated scenes explain concepts or add openings and transitions. The same `spectra_demo` tool and `spectra demo` CLI work in Claude, Codex and other MCP/CLI agents.
 
+## Show and edit a storyline
+
+The default storyline editor is the shipped Storyline Workbench:
+
+```sh
+spectra storyline .spectra/campaigns/my-video
+```
+
+Open the printed loopback URL in your browser (or `et view open <url>` in Easy Terminal). The server stays in the foreground; stop it with Ctrl+C. It needs no daemon, credentials, or external service. It serves only the editor and that campaign's narrative API, not the campaign directory or footage.
+
+From a source checkout, use `node bin/spectra storyline <campaign-directory>` after building if the `spectra` executable is not on PATH.
+
+Each card shows a narrative beat's message, role, and timing. Drag to reorder or use the arrow buttons, expand details to edit the message/description/purpose, and add or remove beats. Save writes `narrative.json` and its Markdown copy. New campaigns start empty. Existing narratives retain their content and additional metadata. Compare shows the version loaded at editor open against the last saved version. Reset restores the last saved working draft; download preserves unsaved work. Save conflicts keep the draft rather than overwriting a newer file.
+
+The shared template is `templates/storyline-workbench.html`; agents should use it instead of creating campaign-specific editors. `narrative.json` uses `schemaVersion: 1`, `campaign`, `title`, optional `savedAt`, and ordered `beats` containing `id`, `role`, `time`, `message`, `description`, and `purpose`. IDs must be unique. Saved beats require a message; an empty beat list is valid. Additional fields are preserved.
+
+Capture instructions are a separate, optional step before production. The workbench edits the narrative; it does not record or render. Story Builder translates the reviewed narrative into the executable `story.json` scene format described below.
+
 Run `npm run build`, then `node examples/hybrid-story/render.mjs /absolute/new-output`. Append a recording path to insert a three-second real-app shot. The example is generated from source, requires FFmpeg and Chrome, and uses no credentials. The npm package ships `examples/` and this product document so the skill links also work after installation.
 
 ## Minimal story
