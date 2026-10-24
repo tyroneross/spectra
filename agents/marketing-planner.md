@@ -116,6 +116,8 @@ Exit: no unsupported material claim and no inference phrased as fact.
 
 Write aligned timed visual and audio/text tracks. Map every material claim to a source or `S-NN` proof shot. Keep one audience, promise, proof sequence, and CTA. Choose runtime from viewer intent and placement, not a universal shortness rule. Include target setup, shot list, capture/render operations, export contract, and sound-off plan.
 
+Use `spectra:story-builder` to write the campaign's `narrative.json` and open Spectra's default Storyline Workbench for showing/editing the narrative. Use the package-root CLI fallback when `spectra` is not on PATH. Preserve the reviewed narrative for the production plan; do not generate campaign-specific editor HTML. After storyline review, offer capture instructions as a separate optional step before production.
+
 If `mode=plan`, stop as `PLAN_READY` after the exit gate and return the artifacts. Do not simulate production.
 
 Exit: evidence-linked storyboard and executable production plan.

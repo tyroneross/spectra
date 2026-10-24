@@ -1,6 +1,6 @@
 ---
 name: story-builder
-description: Build a video storyline combining Spectra app captures, authored motion scenes, and imported renders. Use for educational explainers, generated videos from scratch, or hybrid product stories. Works through the same CLI/MCP in Claude, Codex and other agents.
+description: Show, draft, edit, or reorder a video storyline in Spectra's default Storyline Workbench, or build a video from captured footage, authored motion scenes, and imported renders. Use for narrative beat lists, educational explainers, generated videos, or hybrid product stories. Claude and Codex use the same editor CLI and composition CLI/MCP.
 user-invocable: false
 ---
 
@@ -11,6 +11,8 @@ Create the editable story and its sources, render it, then inspect the encoded r
 ## Default storyline presentation and editing
 
 Use Spectra's shipped **Storyline Workbench** whenever showing or editing a storyline. Start `spectra storyline <campaign-directory>` and open the returned loopback URL in the host's browser or Canvas. Use `et view open <url>` in Easy Terminal. Keep the server running while the user edits; stop it when the editing session ends. Do not generate a replacement editor or copy a prior campaign's HTML.
+
+For show/edit/reorder requests, stop at the editor. Do not begin recording or rendering. For a request to draft a new story, write the campaign-specific narrative data first, then open it for review; do not replace an existing narrative without reading it.
 
 If `spectra` is not on PATH, invoke `node <Spectra-package-root>/bin/spectra storyline <absolute-campaign-directory>` from the installed package or source checkout. Resolve that package root from this skill's location; do not assume the current project is the Spectra repository.
 

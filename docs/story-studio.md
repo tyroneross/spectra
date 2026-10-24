@@ -20,6 +20,14 @@ The shared template is `templates/storyline-workbench.html`; agents should use i
 
 Capture instructions are a separate, optional step before production. The workbench edits the narrative; it does not record or render. Story Builder translates the reviewed narrative into the executable `story.json` scene format described below.
 
+### Where it fits and how agents open it
+
+For marketing campaigns: Strategy → Concepts → Proof → **Storyboard (Storyline Workbench)** → optional capture instructions → Produce → Quality. Educational or already-written stories can enter directly at storyline review. Editing a storyline alone never starts production.
+
+Claude Code's `/spectra` router sends storyline requests to the `story-builder` skill. Codex discovers that same skill through the plugin's `skills/` directory; no slash-command support is required. Both use the same local Node CLI, browser editor, and narrative files. The editor is a CLI/browser workflow; it is not an MCP action or a native Swift window. Composition remains a separate CLI/MCP operation.
+
+An installed plugin must contain the new template and compiled storyline server. Older cached versions cannot launch the editor even if their skill is named `story-builder`; use the current source checkout or an updated package. Package compatibility and shared CLI tests do not establish that an already-running host has reloaded its plugin.
+
 Run `npm run build`, then `node examples/hybrid-story/render.mjs /absolute/new-output`. Append a recording path to insert a three-second real-app shot. The example is generated from source, requires FFmpeg and Chrome, and uses no credentials. The npm package ships `examples/` and this product document so the skill links also work after installation.
 
 ## Minimal story
