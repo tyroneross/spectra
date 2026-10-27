@@ -117,6 +117,13 @@ export async function handleConnect(
 
   const { platform, driverType } = detectPlatform(effectiveTarget)
 
+  // `app:` explicitly selects a macOS app. Keep the name (including spaces)
+  // separate from its selector so native lookup and recording see the real name.
+  if (platform === 'macos' && effectiveTarget.startsWith('app:')) {
+    effectiveTarget = effectiveTarget.slice(4).trim()
+    if (!effectiveTarget) throw new Error('connect: app: requires an app name')
+  }
+
   if (pid !== undefined && platform !== 'macos') {
     throw new Error(`connect: pid targeting is macOS-only (target "${effectiveTarget}" resolved to ${platform}).`)
   }
