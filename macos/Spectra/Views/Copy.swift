@@ -107,7 +107,7 @@ enum SpectraCopy {
 
     static let repoSectionTitle = "Project folder"
     static let repoBrowseButton = "Choose a folder…"
-    static let repoEmptyMessage = "Choose a project folder to start capturing."
+    static let repoEmptyMessage = "Choose a folder for your recordings."
     static let repoRecentsTitle = "Recent"
 
     // MARK: - Walkthrough
@@ -125,7 +125,7 @@ enum SpectraCopy {
     static let sessionsHeader = "Recent sessions"
     static let sessionsEmptyHint = "Sessions will appear here once you start a capture."
     static let recordingsHeader = "Recent recordings"
-    static let recordingsEmptyHint = "Recorded videos will appear here after you stop a capture."
+    static let recordingsEmptyHint = "Your video appears here after Stop and save."
     static let recordingPreviewTitle = "Recording"
     static let revealRecordingLabel = "Reveal"
 

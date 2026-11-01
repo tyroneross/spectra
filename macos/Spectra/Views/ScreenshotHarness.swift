@@ -22,6 +22,8 @@ import AppKit
 
 @MainActor
 enum ScreenshotHarness {
+    private static var previewWindow: NSWindow?
+    private static var previewContentSize: NSSize?
 
     /// Approximate the macOS menu-bar popover vibrancy material so token
     /// contrast is judged against the real backing, not a clear canvas.
@@ -50,6 +52,17 @@ enum ScreenshotHarness {
             populated.activeSessionId = "preview-recording"
             populated.isRecording = true
             render(MenuBarPopover(vm: populated, snapshot: true), name: "recording-active-dark", dir: outDir, dark: true)
+            populated.activeSessionId = nil
+            populated.isRecording = false
+            populated.recordingTarget = "Safari Technology Preview"
+            populated.selectedRepoDisplayName = "customer-onboarding-product-walkthrough"
+            populated.selectedRepoPath = "/Users/you/dev/customer-onboarding-product-walkthrough"
+            render(MenuBarPopover(vm: populated, snapshot: true), name: "recording-long-content-dark", dir: outDir, dark: true)
+            render(MenuBarPopover(vm: populated, snapshot: true, walkthroughExpanded: true), name: "recording-walkthrough-expanded-dark", dir: outDir, dark: true)
+            if ProcessInfo.processInfo.environment["SPECTRA_SCREENSHOT_KEEP_OPEN"] == "1" {
+                render(MenuBarPopover(vm: populated, preview: true), name: "recording-live-preview", dir: outDir, dark: true)
+                return
+            }
             exit(0)
         }
         let settingsVM = SpectraViewModel.previewPopulated()
@@ -87,11 +100,21 @@ enum ScreenshotHarness {
         // AppKit-backed controls (switches, text fields, TextEditor) are not
         // supported by ImageRenderer. Cache the real hosting view instead.
         let host = NSHostingView(rootView: composed)
-        let size = host.fittingSize
+        let naturalSize = host.fittingSize
+        if name == "recording-long-content-dark" { previewContentSize = naturalSize }
+        let size = name == "recording-live-preview" ? (previewContentSize ?? naturalSize) : naturalSize
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.contentView = host
+        if name == "recording-live-preview" {
+            window.styleMask = [.titled, .closable, .resizable]
+            window.title = "Spectra · Recording preview"
+            window.center()
+            previewWindow = window
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         host.layoutSubtreeIfNeeded()
         host.displayIfNeeded()
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }

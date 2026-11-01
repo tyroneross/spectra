@@ -14,18 +14,37 @@ import SwiftUI
 struct MenuBarPopover: View {
     @Bindable var vm: SpectraViewModel
     var snapshot = false
+    var preview = false
+    @State private var contentHeight: CGFloat = 0
+    @State private var walkthroughExpanded = false
+
+    init(vm: SpectraViewModel, snapshot: Bool = false, walkthroughExpanded: Bool = false, preview: Bool = false) {
+        self.vm = vm
+        self.snapshot = snapshot
+        self.preview = preview
+        self._walkthroughExpanded = State(initialValue: walkthroughExpanded)
+    }
 
     var body: some View {
         Group {
             if snapshot { content }
             else {
-                ScrollView { content }
-                    .frame(maxHeight: max(400, (NSScreen.main?.visibleFrame.height ?? 800) - 100))
+                ScrollView {
+                    content.background(GeometryReader { geometry in
+                        Color.clear.preference(key: PopoverContentHeight.self, value: geometry.size.height)
+                    })
+                }
+                .onPreferenceChange(PopoverContentHeight.self) { contentHeight = $0 }
+                .frame(height: contentHeight > 0 ? min(contentHeight, availableHeight) : availableHeight)
             }
         }
-        .onAppear { if !snapshot { vm.onPopoverShow() } }
-        .onDisappear { if !snapshot { vm.onPopoverHide() } }
+        .onAppear { if !snapshot && !preview { vm.onPopoverShow() } }
+        .onDisappear { if !snapshot && !preview { vm.onPopoverHide() } }
         .sheet(isPresented: $vm.showSettings) { settingsSheet }
+    }
+
+    private var availableHeight: CGFloat {
+        max(400, (NSScreen.main?.visibleFrame.height ?? 800) - 100)
     }
 
     private var content: some View {
@@ -38,6 +57,7 @@ struct MenuBarPopover: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 statusPill
+                settingsButton
             }
 
             Divider()
@@ -56,40 +76,40 @@ struct MenuBarPopover: View {
                 helperOfflineCard
             }
 
-            // ─── Repo picker ─────────────────────────────────
+            recordingTarget
             RepoPicker(vm: vm)
+                .disabled(vm.activeSessionId != nil || vm.recordingTransition)
+            recordingAudio
 
-            recordingOptions
+            if let err = vm.recoveryError { errorToast(err) }
             primaryActions
 
-            // Automated walkthroughs are optional after a manual recording starts.
-            walkthroughField
-
-            // ─── Walkthrough + Settings row ──────────────────
-            walkthroughAndSettings
-
-            // ─── Setup hints ─────────────────────────────────
-            if !vm.apiKeyPresent {
-                hintLine(SpectraCopy.keyMissingHint)
-            }
-
-            if let outcome = vm.lastWalkthroughOutcomeText {
-                Text(outcome)
-                    .font(SpectraText.metadata)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Latest walkthrough outcome: \(outcome)")
+            Divider()
+            DisclosureGroup(isExpanded: $walkthroughExpanded) {
+                VStack(alignment: .leading, spacing: SpectraSpacing.md) {
+                    walkthroughField
+                    walkthroughAndSettings
+                    if !vm.apiKeyPresent { hintLine(SpectraCopy.keyMissingHint) }
+                    if let outcome = vm.lastWalkthroughOutcomeText {
+                        Text(outcome)
+                            .font(SpectraText.metadata)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.top, SpectraSpacing.md)
+            } label: {
+                Label("Automated walkthrough", systemImage: "wand.and.stars")
+                    .font(SpectraText.body)
             }
 
             // ─── Completed recordings ───────────────────────
             recordingsSection
 
             // ─── Sessions list (loadable) ────────────────────
-            sessionsSection
-
-            // ─── Error toast (recovery-shaped) ───────────────
-            if let err = vm.recoveryError {
-                errorToast(err)
+            if !vm.sessions.isEmpty {
+                DisclosureGroup("Session history") { sessionsSection }
+                    .font(SpectraText.metadata)
             }
 
             Divider()
@@ -171,93 +191,106 @@ struct MenuBarPopover: View {
 
     // MARK: - Recording options
 
-    private var recordingOptions: some View {
-        VStack(alignment: .leading, spacing: SpectraSpacing.md) {
-            Text("Record a Mac app")
+    private var recordingTarget: some View {
+        VStack(alignment: .leading, spacing: SpectraSpacing.sm) {
+            Text("App to record")
                 .font(SpectraText.bodyEmphasized)
                 .accessibilityAddTraits(.isHeader)
-            TextField("App name, e.g. Safari", text: $vm.recordingTarget)
+            TextField("Enter a running app, e.g. Safari", text: $vm.recordingTarget)
                 .textFieldStyle(.roundedBorder)
+                .font(SpectraText.body)
+                .controlSize(.large)
                 .accessibilityLabel("App to record")
                 .accessibilityHint("Enter the name of a running Mac app. Keep its window open.")
-            Text("Keep the app window open. Your project folder stores the recording.")
+            Text("Keep its window open while recording.")
                 .font(SpectraText.description)
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Toggle(isOn: $vm.captureMicrophone) {
-                Label("Microphone", systemImage: "mic")
-            }
-            .toggleStyle(.switch)
-            .disabled(!vm.microphoneSupported)
-            .accessibilityHint("Include your voice using the system default microphone. Permission is requested when you start.")
-            Text(vm.microphoneSupported ? "Uses your default microphone. Permission is requested on Start." : "Microphone recording requires macOS 15 or later.")
-                .font(SpectraText.description)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Toggle(isOn: $vm.captureAudio) {
-                Label("App audio", systemImage: "speaker.wave.2")
-            }
-            .toggleStyle(.switch)
-            .accessibilityHint("Include sound from the recorded app.")
         }
-        .font(SpectraText.body)
         .disabled(vm.activeSessionId != nil || vm.recordingTransition)
     }
 
-    // MARK: - Primary action row
+    private var recordingAudio: some View {
+        VStack(alignment: .leading, spacing: SpectraSpacing.sm) {
+            Text("Audio")
+                .font(SpectraText.bodyEmphasized)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                audioRow("Microphone", detail: vm.microphoneSupported ? "Your voice · Default input" : "Requires macOS 15 or later", symbol: "mic", value: $vm.captureMicrophone, enabled: vm.microphoneSupported)
+                Divider().padding(.leading, 40)
+                audioRow("App audio", detail: "Sound from the recorded app", symbol: "speaker.wave.2", value: $vm.captureAudio)
+            }
+            .background(SpectraSurface.subtle, in: RoundedRectangle(cornerRadius: SpectraRadius.card))
+            .overlay(RoundedRectangle(cornerRadius: SpectraRadius.card).strokeBorder(SpectraStroke.hairline))
+            if vm.captureMicrophone && vm.activeSessionId == nil {
+                Text("Microphone permission is requested when you start.")
+                    .font(SpectraText.description)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .disabled(vm.activeSessionId != nil || vm.recordingTransition)
+    }
 
-    // Fitts: button size = intent weight. Start is the headline action, so it
-    // gets the full-width prominent slot. Stop + Open in Finder are secondary,
-    // sharing a row of equal compact buttons. Single-line labels (`lineLimit`)
-    // keep the row from going ragged the way three wrapping buttons did.
+    private func audioRow(_ title: String, detail: String, symbol: String, value: Binding<Bool>, enabled: Bool = true) -> some View {
+        HStack(spacing: SpectraSpacing.md) {
+            Image(systemName: symbol)
+                .font(SpectraText.body)
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(SpectraText.body)
+                Text(detail)
+                    .font(SpectraText.description)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: SpectraSpacing.md)
+            Toggle(title, isOn: value)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(SpectraAccent.primary)
+                .disabled(!enabled)
+                .accessibilityLabel(title)
+                .accessibilityHint(detail)
+        }
+        .padding(SpectraSpacing.lg)
+    }
+
+    private var sessionActionTitle: String {
+        if vm.recordingTransition { return "Please wait…" }
+        if vm.activeSessionId != nil { return vm.isRecording ? "Stop and save" : "Close session" }
+        return SpectraCopy.startButton
+    }
+
     private var primaryActions: some View {
         VStack(spacing: SpectraSpacing.md) {
             Button {
-                Task { await vm.startSession() }
+                Task {
+                    if vm.activeSessionId != nil { await vm.stopSession() }
+                    else { await vm.startSession() }
+                }
             } label: {
-                Label(vm.recordingTransition ? "Please wait…" : SpectraCopy.startButton, systemImage: "record.circle")
+                Label(sessionActionTitle, systemImage: vm.activeSessionId == nil ? "record.circle" : "stop.fill")
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
             }
             .spectraProminent()
-            .disabled(!vm.canStart)
-            .accessibilityLabel(SpectraCopy.startButton)
-            .accessibilityHint(vm.canStart
-                ? "Records the chosen app while you use it."
-                : "Choose a project folder, enter a running app name, and make sure the background service is ready."
-            )
+            .disabled(vm.activeSessionId == nil ? !vm.canStart : !vm.canStop)
+            .accessibilityLabel(sessionActionTitle)
+            .accessibilityHint(vm.activeSessionId != nil
+                ? (vm.isRecording ? "Stops the recording and saves the video in your chosen folder." : "Closes the session without retrying the failed recording.")
+                : "Choose a save folder and enter a running app name, then start recording.")
             .keyboardShortcut("s", modifiers: [.command])
 
-            HStack(spacing: SpectraSpacing.md) {
-                Button {
-                    Task { await vm.stopSession() }
-                } label: {
-                    Label(vm.activeSessionId != nil && !vm.isRecording ? "Close session" : SpectraCopy.stopButton, systemImage: "stop.fill")
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
+            if vm.canSave {
+                Button { vm.revealSession() } label: {
+                    Label("Open recording folder", systemImage: "folder")
                 }
-                .spectraStandard()
-                .disabled(!vm.canStop)
-                .accessibilityLabel(vm.activeSessionId != nil && !vm.isRecording ? "Close session" : SpectraCopy.stopButton)
-                .accessibilityHint(vm.canStop
-                    ? (vm.isRecording ? "Stops and saves the active recording." : "Closes the session. A failed recording remains available in the project folder.")
-                    : "No active session to stop."
-                )
-
-                Button {
-                    vm.revealSession()
-                } label: {
-                    Label(SpectraCopy.revealButton, systemImage: "folder")
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                }
-                .spectraStandard()
-                .disabled(!vm.canSave)
-                .accessibilityLabel(SpectraCopy.revealButton)
-                .accessibilityHint(vm.canSave
-                    ? "Opens the captured session in Finder."
-                    : "Start a session first to enable Open in Finder."
-                )
+                .buttonStyle(.plain)
+                .font(SpectraText.description)
+                .foregroundStyle(.secondary)
+                .frame(minHeight: 24)
             }
         }
     }
@@ -285,19 +318,19 @@ struct MenuBarPopover: View {
             .accessibilityValue(vm.walkthroughRunning ? "Running" : "Idle")
 
             Spacer()
-
-            Button {
-                vm.showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .imageScale(.medium)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(SpectraCopy.settingsLabel)
-            .accessibilityHint(SpectraCopy.settingsHint)
-            .help(SpectraCopy.settingsLabel)
-            .keyboardShortcut(",", modifiers: [.command])
         }
+    }
+
+    private var settingsButton: some View {
+        Button { vm.showSettings = true } label: {
+            Image(systemName: "gearshape")
+                .foregroundStyle(.secondary)
+                .frame(width: 24, height: 24)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(SpectraCopy.settingsLabel)
+        .help(SpectraCopy.settingsLabel)
+        .keyboardShortcut(",", modifiers: [.command])
     }
 
     private var walkthroughHint: String {
@@ -324,7 +357,7 @@ struct MenuBarPopover: View {
             if vm.recordedVideos.isEmpty {
                 Text(SpectraCopy.recordingsEmptyHint)
                     .font(SpectraText.metadata)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .accessibilityLabel(SpectraCopy.recordingsEmptyHint)
             } else {
                 VStack(alignment: .leading, spacing: SpectraSpacing.xs) {
@@ -467,12 +500,11 @@ struct MenuBarPopover: View {
 
     private var footer: some View {
         HStack {
-            Text(SpectraCopy.helperStatusLine(vm.daemonStatus, isRecording: vm.isRecording, hasActiveSession: vm.activeSessionId != nil))
+            Text("⌘S  \(sessionActionTitle)")
                 .font(SpectraText.micro)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Status: \(SpectraCopy.helperStatusLine(vm.daemonStatus, isRecording: vm.isRecording, hasActiveSession: vm.activeSessionId != nil))")
             Spacer()
-            Button(SpectraCopy.quitLabel) {
+            Button("Quit") {
                 NSApp.terminate(nil)
             }
             .buttonStyle(.plain)
@@ -602,4 +634,9 @@ private struct VideoPreviewSheet: View {
             player = nil
         }
     }
+}
+
+private struct PopoverContentHeight: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }

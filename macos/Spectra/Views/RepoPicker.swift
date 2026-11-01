@@ -16,38 +16,26 @@ struct RepoPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SpectraSpacing.sm) {
-
-            // ─── Section header ──────────────────────────────
             HStack {
-                Text(SpectraCopy.repoSectionTitle)
-                    .font(SpectraText.metadata)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
+                Text("Save to")
+                    .font(SpectraText.bodyEmphasized)
                 Spacer()
-                Button(SpectraCopy.repoBrowseButton) {
-                    vm.showBrowseDialog()
-                }
-                .spectraStandard(size: .small)
-                .accessibilityLabel(SpectraCopy.repoBrowseButton)
-                .accessibilityHint("Opens a folder picker to choose a project for Spectra to capture.")
+                Button(vm.selectedRepoPath == nil ? "Choose folder…" : "Change…") { vm.showBrowseDialog() }
+                    .buttonStyle(.plain)
+                    .font(SpectraText.description)
+                    .foregroundStyle(SpectraAccent.primary)
+                    .frame(minHeight: 24)
+                    .accessibilityLabel("Choose recording folder")
             }
-
-            // ─── Selected repo / empty state ─────────────────
             if let display = vm.selectedRepoDisplayName, let path = vm.selectedRepoPath {
                 selectedRepoRow(display: display, path: path)
             } else {
                 emptyRow
             }
-
-            // ─── Recents ─────────────────────────────────────
             if !vm.recents.isEmpty {
-                Text(SpectraCopy.repoRecentsTitle)
-                    .font(SpectraText.metadata)
+                DisclosureGroup("Recent folders") { recentsList.padding(.top, SpectraSpacing.xs) }
+                    .font(SpectraText.description)
                     .foregroundStyle(.secondary)
-                    .padding(.top, SpectraSpacing.xs)
-                    .accessibilityAddTraits(.isHeader)
-
-                recentsList
             }
         }
     }
