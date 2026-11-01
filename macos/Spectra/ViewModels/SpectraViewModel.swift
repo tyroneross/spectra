@@ -42,6 +42,7 @@ public final class SpectraViewModel {
     public var selectedVideo: RecordedVideoItem?
     public var activeSessionId: String?
     public var isRecording: Bool = false
+    public private(set) var lastSavedRecordingPath: String?
     public var lastErrorMessage: String?
     /// Recovery-shaped representation of the latest error. UI prefers this
     /// over `lastErrorMessage` (which retains raw text for legacy callers).
@@ -218,6 +219,7 @@ public final class SpectraViewModel {
 
     public func startSession() async {
         guard canStart, let repoPath = selectedRepoPath else { return }
+        lastSavedRecordingPath = nil
         recordingTransition = true
         defer { recordingTransition = false }
         lastErrorMessage = nil
@@ -271,6 +273,7 @@ public final class SpectraViewModel {
                 guard !stopped.path.isEmpty else {
                     throw DaemonError.malformedResponse("Recording did not return a saved video path. Open the project folder to inspect the capture.")
                 }
+                lastSavedRecordingPath = stopped.path
                 isRecording = false
             }
             _ = try await client.callTool(name: "spectra_session", arguments: [
@@ -385,6 +388,14 @@ public final class SpectraViewModel {
             )
         ]
         vm.lastWalkthroughOutcomeText = "Walkthrough completed — 6 steps over 3 turns. Used 4,120 input + 880 output tokens."
+        return vm
+    }
+
+    static func studioPreview() -> SpectraViewModel {
+        let vm = SpectraViewModel(client: DaemonClient(socketPath: "/tmp/spectra-studio-preview-unavailable.sock"))
+        vm.daemonStatus = .ready(apiVersion: DaemonClient.expectedApiVersion, daemonVersion: "preview")
+        vm.recordingTarget = "Safari"
+        vm.captureMicrophone = true
         return vm
     }
 

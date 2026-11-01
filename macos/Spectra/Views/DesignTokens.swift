@@ -68,6 +68,12 @@ enum SpectraAccent {
     /// Hex: #818cf8 (indigo-400-ish).
     static let primary: Color = Color(red: 0x81 / 255, green: 0x8c / 255, blue: 0xf8 / 255)
 
+    /// Text and control tint for surfaces that follow the system appearance.
+    /// The deeper light variant keeps small action text readable on white.
+    static func primary(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? primary : Color(red: 0.31, green: 0.30, blue: 0.78)
+    }
+
     /// Soft glow background derived from `primary` at 15% alpha.
     /// Used for active-state backgrounds and focus rings.
     static let primaryGlow: Color = Color(red: 0x81 / 255, green: 0x8c / 255, blue: 0xf8 / 255).opacity(0.15)

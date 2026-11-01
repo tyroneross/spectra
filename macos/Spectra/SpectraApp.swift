@@ -1,33 +1,37 @@
 // SpectraApp.swift
 //
-// App entry point. `MenuBarExtra` with `.window` style gives us a SwiftUI
-// popover; the App owns the SpectraViewModel.
+// Native Campaign Studio and menu-bar quick capture share one recorder.
 //
 // SPDX-License-Identifier: Apache-2.0
 // © 2026 Tyrone Ross, Jr <46267523+tyroneross@users.noreply.github.com>
 
 import SwiftUI
 
-#if DEBUG
-/// DEBUG-only delegate that fires the off-screen screenshot harness once the
-/// run loop is up (so ImageRenderer has a live main actor + layout context).
-/// No-op unless `SPECTRA_SCREENSHOT` is set, so normal launches are unaffected.
-final class ScreenshotAppDelegate: NSObject, NSApplicationDelegate {
+/// Native lifecycle guard; preview harnesses run only in Debug builds.
+final class SpectraAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        ScreenshotHarness.runIfRequested()
+        #if DEBUG
+        if !StudioPreviewHarness.runIfRequested() { ScreenshotHarness.runIfRequested() }
+        #endif
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        StudioDraftRegistry.shared.shouldTerminate() ? .terminateNow : .terminateCancel
     }
 }
-#endif
 
 @main
 struct SpectraApp: App {
     @State private var viewModel = SpectraViewModel()
 
-    #if DEBUG
-    @NSApplicationDelegateAdaptor(ScreenshotAppDelegate.self) private var screenshotDelegate
-    #endif
+    @NSApplicationDelegateAdaptor(SpectraAppDelegate.self) private var screenshotDelegate
 
     var body: some Scene {
+        Window("Spectra Campaign Studio", id: "studio") {
+            CampaignStudioView(recorder: viewModel)
+        }
+        .defaultSize(width: 1140, height: 780)
+        .windowResizability(.contentMinSize)
+
         MenuBarExtra {
             MenuBarPopover(vm: viewModel)
                 .task {

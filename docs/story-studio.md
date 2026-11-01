@@ -24,7 +24,7 @@ Capture instructions are a separate, optional step before production. The workbe
 
 For marketing campaigns: Strategy → Concepts → Proof → **Storyboard (Storyline Workbench)** → optional capture instructions → Produce → Quality. Educational or already-written stories can enter directly at storyline review. Editing a storyline alone never starts production.
 
-Claude Code's `/spectra` router sends storyline requests to the `story-builder` skill. Codex discovers that same skill through the plugin's `skills/` directory; no slash-command support is required. Both use the same local Node CLI, browser editor, and narrative files. The editor is a CLI/browser workflow; it is not an MCP action or a native Swift window. Composition remains a separate CLI/MCP operation.
+Claude Code's `/spectra` router sends storyline requests to the `story-builder` skill. Codex discovers that same skill through the plugin's `skills/` directory; no slash-command support is required. Both use the same local Node CLI, browser editor, and narrative files. The browser editor is a CLI workflow, not an MCP action. The [native Campaign Studio](campaign-studio.md) also edits these shared narrative files and provides recording and rendering controls. Composition remains a separate CLI/MCP operation.
 
 An installed plugin must contain the new template and compiled storyline server. Older cached versions cannot launch the editor even if their skill is named `story-builder`; use the current source checkout or an updated package. Package compatibility and shared CLI tests do not establish that an already-running host has reloaded its plugin.
 

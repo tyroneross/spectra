@@ -12,6 +12,7 @@ import AVKit
 import SwiftUI
 
 struct MenuBarPopover: View {
+    @Environment(\.openWindow) private var openWindow
     @Bindable var vm: SpectraViewModel
     var snapshot = false
     var preview = false
@@ -56,6 +57,10 @@ struct MenuBarPopover: View {
                 statusPill
                 settingsButton
             }
+
+            Button { openWindow(id: "studio"); NSApp.activate(ignoringOtherApps: true) } label: {
+                Label("Open Campaign Studio", systemImage: "rectangle.split.3x1")
+            }.frame(maxWidth: .infinity)
 
             Divider()
 
@@ -278,7 +283,7 @@ struct MenuBarPopover: View {
             .accessibilityHint(vm.activeSessionId != nil
                 ? (vm.isRecording ? "Stops the recording and saves the video in your chosen folder." : "Closes the session without retrying the failed recording.")
                 : "Choose a save folder and enter a running app name, then start recording.")
-            .keyboardShortcut("s", modifiers: [.command])
+            .keyboardShortcut("r", modifiers: [.command, .shift])
 
             if vm.canSave {
                 Button { vm.revealSession() } label: {
@@ -497,7 +502,7 @@ struct MenuBarPopover: View {
 
     private var footer: some View {
         HStack {
-            Text("⌘S  \(sessionActionTitle)")
+            Text("⌘⇧R  \(sessionActionTitle)")
                 .font(SpectraText.micro)
                 .foregroundStyle(.secondary)
             Spacer()
