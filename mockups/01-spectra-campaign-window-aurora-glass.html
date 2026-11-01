@@ -47,8 +47,8 @@
     .stage { border-left: 2px solid transparent; color: var(--secondary); }
     .stage[aria-current="step"] { border-left-color: var(--accent); color: var(--primary); font-weight: 600; }
     .stage[aria-disabled="true"] { cursor: default; }
-    button, input { font: inherit; }
-    button:focus-visible, input:focus-visible {
+    button, input, textarea { font: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 3px solid rgba(129,140,248,.65);
       outline-offset: 2px;
     }
@@ -66,9 +66,99 @@
     @media (prefers-reduced-motion: no-preference) {
       .primary-action { transition: transform .16s ease, filter .16s ease; }
     }
+
+    /* Reflow from the actual studio width, including a narrow browser panel. */
+    body.studio-page { padding: clamp(12px, 3vw, 40px); }
+    .studio-window { container: studio / inline-size; }
+    .studio-window .campaign-layout { grid-template-columns: 210px minmax(0, 1fr); }
+    .studio-window .workspace-layout { grid-template-columns: minmax(0, 1fr) 292px; }
+    .studio-window :is(.campaign-layout, .workspace-layout, section, aside, .toolbar-breadcrumb) { min-width: 0; }
+    .studio-page .component-label,
+    .studio-page > main > div:first-child > p { color: var(--secondary); }
+    .studio-window .primary-action { color: var(--bg); }
+    .studio-window .toolbar-breadcrumb { flex: 1; }
+    .studio-window .toolbar-actions { flex-shrink: 0; }
+    .studio-window .toolbar-actions button { white-space: nowrap; }
+    .studio-window :is(input, textarea) { min-width: 0; }
+    .studio-window .brief-field { display: block; width: 100%; min-height: 24px; resize: none; overflow: hidden; line-height: 1.6; }
+    .studio-window :is(.text-zinc-500, .text-zinc-600) { color: var(--secondary); }
+    .studio-window h2 { overflow-wrap: normal; word-break: normal; }
+
+    /* Preserve a readable brief before the three-column layout gets cramped. */
+    @container studio (max-width: 1020px) {
+      .studio-window .workspace-layout { grid-template-columns: minmax(0, 1fr); }
+      .studio-window [data-component="ReadinessPanel"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 20px;
+        border-left: 0;
+        border-top: 1px solid var(--divider);
+      }
+      .studio-window [data-component="ReadinessPanel"] > .component-label,
+      .studio-window [data-component="PrimaryAction"] { grid-column: 1 / -1; }
+      .studio-window [data-component="ReadinessPanel"] > :is(section, .component-label) { margin-top: 0; margin-bottom: 0; }
+    }
+
+    /* The stage rail becomes navigation above the task, in document order. */
+    @container studio (max-width: 760px) {
+      .studio-window .campaign-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+      .studio-window [data-component="CampaignStageRail"] {
+        padding: 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .studio-window [data-component="CampaignStageRail"] > :is(h2, p) { display: none; }
+      .studio-window [data-component="CampaignStageRail"] nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 0;
+      }
+      .studio-window .stage {
+        margin: 0;
+        min-height: 44px;
+        padding: 8px;
+        gap: 8px;
+        border-left: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .studio-window .stage > span:first-child { flex-shrink: 0; }
+      .studio-window .stage[aria-current="step"] {
+        border-bottom-color: var(--accent);
+        background: var(--accent-glow);
+      }
+      .studio-window .component-label,
+      .studio-window .campaign-artifacts { display: none; }
+      .studio-window [data-component="CreativeBrief"] { padding: 24px 20px; }
+      .studio-window [data-component="CreativeBrief"] h2 { font-size: 24px; line-height: 1.25; }
+      .studio-window [data-component="CreativeBrief"] > .mt-7 { margin-top: 20px; }
+      .studio-window .placement { min-height: 44px; }
+      .studio-window [data-component="PrimaryAction"] > button { min-height: 44px; }
+      .studio-window .toolbar-row { flex-wrap: wrap; gap: 12px; }
+      .studio-window .toolbar-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+      .studio-window .toolbar-actions button { min-height: 44px; }
+    }
+
+    @container studio (max-width: 520px) {
+      .studio-window [data-component="WindowToolbar"] { padding: 14px 16px; }
+      .studio-window .window-controls,
+      .studio-window .toolbar-separator,
+      .studio-window .breadcrumb-ancestors { display: none; }
+      .studio-window .toolbar-breadcrumb { flex-basis: 100%; }
+      .studio-window [data-component="ReadinessPanel"] { display: block; padding: 20px; }
+      .studio-window [data-component="ReadinessPanel"] > section + section { margin-top: 24px; }
+      .studio-window [data-component="CreativeBrief"] :is(input, textarea) { font-size: 14px; min-height: 44px; }
+    }
+
+    @container studio (max-width: 440px) {
+      .studio-window [data-component="CampaignStageRail"] nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
-<body class="p-6 lg:p-10">
+<body class="studio-page p-6 lg:p-10">
   <main class="mx-auto max-w-[1220px]">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3 px-1">
       <div>
@@ -78,25 +168,25 @@
       <p class="text-xs text-zinc-500">Example campaign · prototype controls only</p>
     </div>
 
-    <section class="overflow-hidden rounded-[14px] border border-white/10 bg-zinc-950/80 shadow-[0_24px_80px_rgba(0,0,0,.5)] backdrop-blur-2xl" aria-label="Campaign Studio window">
+    <section class="studio-window overflow-hidden rounded-[14px] border border-white/10 bg-zinc-950/80 shadow-[0_24px_80px_rgba(0,0,0,.5)] backdrop-blur-2xl" aria-label="Campaign Studio window">
       <header data-component="WindowToolbar" class="border-b border-white/[.07] bg-white/[.025] px-5 py-3">
         <p class="component-label mb-2">Component: WindowToolbar</p>
-        <div class="flex min-h-8 items-center gap-4">
-          <div class="flex gap-[7px]" aria-label="System window controls">
+        <div class="toolbar-row flex min-h-8 items-center gap-4">
+          <div class="window-controls flex gap-[7px]" aria-label="System window controls">
             <span class="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden="true"></span>
             <span class="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true"></span>
             <span class="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true"></span>
           </div>
-          <div class="h-4 w-px bg-white/10" aria-hidden="true"></div>
-          <p class="truncate text-[13px] font-medium text-zinc-200">Spectra <span class="text-zinc-600">›</span> Campaigns <span class="text-zinc-600">›</span> July product launch</p>
-          <div class="ml-auto flex items-center gap-4">
+          <div class="toolbar-separator h-4 w-px bg-white/10" aria-hidden="true"></div>
+          <p class="toolbar-breadcrumb truncate text-[13px] font-medium text-zinc-200"><span class="breadcrumb-ancestors">Spectra <span class="text-zinc-600">›</span> Campaigns <span class="text-zinc-600">›</span> </span>July product launch</p>
+          <div class="toolbar-actions ml-auto flex items-center gap-4">
             <span id="save-status" class="text-[11px] text-zinc-500">Draft saved just now</span>
             <button type="button" disabled title="Available after implementation" class="cursor-not-allowed rounded-md border border-white/10 bg-white/[.035] px-3 py-1.5 text-xs text-zinc-500">Open folder</button>
           </div>
         </div>
       </header>
 
-      <div class="grid min-h-[700px] grid-cols-[210px_minmax(0,1fr)]">
+      <div class="campaign-layout grid min-h-[700px] grid-cols-[210px_minmax(0,1fr)]">
         <aside data-component="CampaignStageRail" class="border-r border-white/[.07] bg-white/[.018] px-4 py-6">
           <p class="component-label mb-5">Component: CampaignStageRail</p>
           <p class="text-[11px] text-zinc-500">Example campaign</p>
@@ -130,13 +220,13 @@
             </button>
           </nav>
 
-          <div class="mt-8 border-t border-white/[.07] pt-4">
+          <div class="campaign-artifacts mt-8 border-t border-white/[.07] pt-4">
             <p class="text-[11px] font-medium text-zinc-300">Campaign artifacts</p>
             <p class="mt-1 break-words text-[10px] leading-relaxed text-zinc-600">.spectra/campaigns/july-product-launch/</p>
           </div>
         </aside>
 
-        <div class="grid grid-cols-[minmax(0,1fr)_292px]">
+        <div class="workspace-layout grid grid-cols-[minmax(0,1fr)_292px]">
           <section data-component="CreativeBrief" class="px-8 py-7">
             <p class="component-label mb-4">Component: CreativeBrief</p>
             <div class="max-w-[700px]">
@@ -148,17 +238,17 @@
             <div class="mt-7 overflow-hidden rounded-[10px] border border-white/[.09] bg-white/[.025]">
               <div class="group-row p-4">
                 <label class="text-[11px] font-medium text-zinc-500" for="audience">Primary audience</label>
-                <input id="audience" class="mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700" value="Product teams shipping developer tools" />
+                <textarea id="audience" rows="1" class="brief-field mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700">Product teams shipping developer tools</textarea>
                 <p class="mt-1 text-[11px] text-zinc-600">Specific enough that the right viewer recognizes themselves.</p>
               </div>
               <div class="group-row p-4">
                 <label class="text-[11px] font-medium text-zinc-500" for="question">Viewer question</label>
-                <input id="question" class="mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700" value="Why trust Spectra to create launch-ready product footage?" />
+                <textarea id="question" rows="1" class="brief-field mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700">Why trust Spectra to create launch-ready product footage?</textarea>
                 <p class="mt-1 text-[11px] text-zinc-600">The story should answer this before it asks for action.</p>
               </div>
               <div class="group-row p-4">
                 <label class="text-[11px] font-medium text-zinc-500" for="action">Desired action</label>
-                <input id="action" class="mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700" value="Start a campaign in Spectra" />
+                <textarea id="action" rows="1" class="brief-field mt-1.5 w-full border-0 bg-transparent p-0 text-[14px] font-medium text-zinc-100 outline-none placeholder:text-zinc-700">Start a campaign in Spectra</textarea>
                 <p class="mt-1 text-[11px] text-zinc-600">One observable next step, not a vague feeling.</p>
               </div>
             </div>
@@ -219,6 +309,17 @@
   </main>
 
   <script>
+    const briefFields = [...document.querySelectorAll('.brief-field')];
+    function fitBriefFields() {
+      briefFields.forEach((field) => {
+        field.style.height = 'auto';
+        field.style.height = `${field.scrollHeight}px`;
+      });
+    }
+    briefFields.forEach((field) => field.addEventListener('input', fitBriefFields));
+    new ResizeObserver(fitBriefFields).observe(document.querySelector('.studio-window'));
+    fitBriefFields();
+
     const placementButtons = [...document.querySelectorAll('.placement')];
     placementButtons.forEach((button) => button.addEventListener('click', () => {
       placementButtons.forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
