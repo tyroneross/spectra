@@ -30,11 +30,8 @@ struct MenuBarPopover: View {
             if snapshot { content }
             else {
                 ScrollView {
-                    content.background(GeometryReader { geometry in
-                        Color.clear.preference(key: PopoverContentHeight.self, value: geometry.size.height)
-                    })
+                    content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
-                .onPreferenceChange(PopoverContentHeight.self) { contentHeight = $0 }
                 .frame(height: contentHeight > 0 ? min(contentHeight, availableHeight) : availableHeight)
             }
         }
@@ -634,9 +631,4 @@ private struct VideoPreviewSheet: View {
             player = nil
         }
     }
-}
-
-private struct PopoverContentHeight: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
