@@ -468,6 +468,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Spectra;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Spectra controls applications for UI capture and walkthrough.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Spectra records your voice only when you enable Microphone and start recording.";
 				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "Spectra records system audio only when you enable audio for a demo capture.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (c) 2026 Tyrone Ross, Jr";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
@@ -577,6 +578,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Spectra;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Spectra controls applications for UI capture and walkthrough.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Spectra records your voice only when you enable Microphone and start recording.";
 				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "Spectra records system audio only when you enable audio for a demo capture.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (c) 2026 Tyrone Ross, Jr";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;

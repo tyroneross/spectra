@@ -32,6 +32,17 @@ final class DaemonClientTests: XCTestCase {
         XCTAssertEqual(try DaemonClient.mapTool(name: "spectra_capture", arguments: ["type": "stop_recording"]).0, "stopRecording")
     }
 
+    func test_recordingAudioOptionsSurviveToolMapping() throws {
+        let (operation, params) = try DaemonClient.mapTool(name: "spectra_capture", arguments: [
+            "type": "start_recording", "sessionId": "s", "captureMicrophone": true, "captureAudio": false,
+        ])
+        XCTAssertEqual(operation, "startRecording")
+        XCTAssertEqual(params?["captureMicrophone"] as? Bool, true)
+        XCTAssertEqual(params?["captureAudio"] as? Bool, false)
+        let (_, defaults) = try DaemonClient.mapTool(name: "spectra_capture", arguments: ["type": "start_recording"])
+        XCTAssertNil(defaults?["captureMicrophone"])
+    }
+
     func test_mapTool_sessionDispatch() throws {
         XCTAssertEqual(try DaemonClient.mapTool(name: "spectra_session", arguments: ["action": "list"]).0, "listSessions")
         XCTAssertEqual(try DaemonClient.mapTool(name: "spectra_session", arguments: ["action": "close"]).0, "closeSession")
@@ -68,6 +79,25 @@ final class DaemonClientTests: XCTestCase {
     }
 
     // ─── Decode shapes ───────────────────────────────────────
+
+    func test_getRunRecoveryUsesWrappedTerminalState() throws {
+        func ended(_ recording: String) throws -> Bool {
+            let data = Data(("{\"run\":{\"recording\":" + recording + "}}").utf8)
+            return try JSONDecoder().decode(CaptureRunResult.self, from: data).run?.recording.hasEnded ?? false
+        }
+        XCTAssertTrue(try ended(#"{"state":"failed","error":"Mix failed"}"#))
+        XCTAssertTrue(try ended(#"{"state":"saved","path":"/tmp/take.mp4"}"#))
+        XCTAssertFalse(try ended(#"{"state":"encoding"}"#))
+        XCTAssertFalse(try ended(#"{"state":"saved"}"#))
+        XCTAssertFalse(try ended(#"{"state":"recording"}"#))
+    }
+
+    func test_stopResultRequiresSavedVideoPath() throws {
+        let saved = Data(#"{"path":"/tmp/take.mp4","durationMs":2000}"#.utf8)
+        XCTAssertEqual(try JSONDecoder().decode(CaptureRecordingStop.self, from: saved).path, "/tmp/take.mp4")
+        let stopped = Data(#"{"alreadyStopped":true,"error":"No active recording"}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(CaptureRecordingStop.self, from: stopped))
+    }
 
     func test_versionInfo_decodes() throws {
         let json = #"{"apiVersion":2,"daemonVersion":"0.3.2"}"#.data(using: .utf8)!

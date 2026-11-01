@@ -72,6 +72,10 @@ describe('signing — identity resolution precedence', () => {
     resetSigningIdentityCache()
   })
 
+  it('defaults to ad-hoc without discovering stored identities', () => {
+    expect(resolveSigningIdentity()).toEqual({ identity: '-', mode: 'adhoc' })
+  })
+
   it('SPECTRA_CODESIGN=0 skips signing', () => {
     process.env.SPECTRA_CODESIGN = '0'
     expect(resolveSigningIdentity()).toEqual({ identity: null, mode: 'skip' })

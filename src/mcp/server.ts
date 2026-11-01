@@ -286,6 +286,8 @@ export function createSpectraServer(client: DaemonClient): McpServer {
       codec: z.enum(['h264', 'hevc']).optional().describe('Recording codec'),
       bitrate: z.enum(['4M', '8M']).optional().describe('Recording bitrate'),
       hardware: z.boolean().optional().describe('Use hardware encoding when available'),
+      captureAudio: z.boolean().optional().describe('Record system audio (default false)'),
+      captureMicrophone: z.boolean().optional().describe('Record the default microphone (macOS 15+, default false; requests Microphone permission)'),
       captureCursor: z.boolean().optional().describe('Record cursor telemetry beside a single-window recording'),
       composite: z.object({
         enabled: z.boolean().optional(),

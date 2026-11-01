@@ -12,9 +12,9 @@
 # IDENTITY RESOLUTION (matches src/native/signing.ts):
 #   SPECTRA_CODESIGN=0             → skip signing entirely
 #   SPECTRA_CODESIGN_IDENTITY=<id> → explicit identity ('skip' → skip)
+#   default                        → ad-hoc, without Keychain discovery
+#   SPECTRA_STABLE_SIGNING=1       → opt into Developer ID discovery
 #   SPECTRA_STABLE_SIGNING=0       → force ad-hoc (still stable identifier)
-#   else, Developer ID present     → sign with it (grant-durable default)
-#   else                           → ad-hoc (stable identifier, cdhash-pinned)
 #
 # The Developer ID lookup is READ-ONLY (`security find-identity`); it never
 # unlocks, modifies, or prompts the keychain.
@@ -49,7 +49,7 @@ resolve_identity() {
         echo "$explicit"
         return 0
     fi
-    if [[ "${SPECTRA_STABLE_SIGNING:-1}" != "0" ]]; then
+    if [[ "${SPECTRA_STABLE_SIGNING:-0}" != "0" ]]; then
         # First "Developer ID Application: …" identity, if any (read-only).
         local dev_id
         dev_id="$(security find-identity -v -p codesigning 2>/dev/null \

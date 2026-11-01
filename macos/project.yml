@@ -23,6 +23,7 @@ settings:
     INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright (c) 2026 Tyrone Ross, Jr"
     INFOPLIST_KEY_CFBundleDisplayName: "Spectra"
     INFOPLIST_KEY_NSAppleEventsUsageDescription: "Spectra controls applications for UI capture and walkthrough."
+    INFOPLIST_KEY_NSMicrophoneUsageDescription: "Spectra records your voice only when you enable Microphone and start recording."
     INFOPLIST_KEY_NSAudioCaptureUsageDescription: "Spectra records system audio only when you enable audio for a demo capture."
     PRODUCT_BUNDLE_IDENTIFIER: dev.spectra.app
     MARKETING_VERSION: "0.3.0"
@@ -68,6 +69,7 @@ targets:
         CFBundleShortVersionString: "0.3.0"
         CFBundleVersion: "1"
         NSAppleEventsUsageDescription: "Spectra controls applications for UI capture and walkthrough."
+        NSMicrophoneUsageDescription: "Spectra records your voice only when you enable Microphone and start recording."
         NSAudioCaptureUsageDescription: "Spectra records system audio only when you enable audio for a demo capture."
         NSHumanReadableCopyright: "Copyright (c) 2026 Tyrone Ross, Jr"
     # Bundle production boundary (native-Swift migration M1): embeds the

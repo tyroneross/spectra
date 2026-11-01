@@ -205,7 +205,7 @@ public actor DaemonClient {
         case "spectra_capture":
             switch arguments["type"] as? String {
             case "screenshot": return ("screenshot", pick(["sessionId", "preset", "mode", "elementId", "region", "aspectRatio", "clean", "quality"]))
-            case "start_recording": return ("startRecording", pick(["sessionId", "preset", "fps", "codec", "bitrate", "hardware", "composite"]))
+            case "start_recording": return ("startRecording", pick(["sessionId", "preset", "fps", "codec", "bitrate", "hardware", "composite", "captureAudio", "captureMicrophone"]))
             case "stop_recording": return ("stopRecording", pick(["sessionId", "preset"]))
             default: throw DaemonError.malformedResponse("spectra_capture: unknown type")
             }
@@ -236,7 +236,9 @@ public actor DaemonClient {
             let queue = DispatchQueue(label: "spectra.daemon-client")
 
             // Overall timeout guard.
-            queue.asyncAfter(deadline: .now() + timeout) {
+            // Native Stop allows 45s to finalize media; let that result arrive.
+            let requestTimeout = operation == "stopRecording" ? max(timeout, 60) : timeout
+            queue.asyncAfter(deadline: .now() + requestTimeout) {
                 if box.tryClaim() {
                     connection.cancel()
                     box.resume(throwing: DaemonError.daemonDown(hint: "Request timed out. \(kDaemonDownHint)"))

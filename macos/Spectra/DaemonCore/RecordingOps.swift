@@ -710,6 +710,7 @@ private func handleStartRecording(_ params: Any?, _ ctx: DaemonContext, recordin
     let codec = (dict["codec"] as? String) ?? "h264"
     let bitrate = (dict["bitrate"] as? String) ?? "8M"
     let captureAudio = (dict["captureAudio"] as? Bool) ?? false
+    let captureMicrophone = (dict["captureMicrophone"] as? Bool) ?? false
     let maxDurationSeconds = 300
     let preset = dict["preset"] as? String
 
@@ -735,6 +736,12 @@ private func handleStartRecording(_ params: Any?, _ ctx: DaemonContext, recordin
     do {
         let proc = try NativeRecordingRpcProcess(binaryPath: try resolveNativeBinaryPath())
         rpc = proc
+        if captureMicrophone {
+            let capabilities = try proc.send(method: "capabilities", params: [:], timeoutMs: 5_000)
+            guard capabilities["captureMicrophone"] as? Bool == true else {
+                throw DaemonApiError(.recordingFailed, "The installed native helper does not support microphone recording. Rebuild Spectra before recording with Microphone enabled.", status: 400)
+            }
+        }
         startResult = try proc.send(method: "startRecording", params: [
             "recordingId": recordingId,
             "sessionId": sessionId,
@@ -745,6 +752,7 @@ private func handleStartRecording(_ params: Any?, _ ctx: DaemonContext, recordin
             "codec": codec,
             "bitrate": bitrate,
             "captureAudio": captureAudio,
+            "captureMicrophone": captureMicrophone,
             "maxDuration": maxDurationSeconds,
         ], timeoutMs: 15_000)
     } catch {

@@ -15,6 +15,12 @@ if [[ -z "$OUTPUT" || "$#" -lt 2 ]]; then
 fi
 shift
 
+# Standalone capture helpers need their own microphone purpose string.
+if [[ "$(basename "$OUTPUT")" == "spectra-native" ]]; then
+    set -- "$@" -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$REPO_ROOT/native/swift/SpectraNative-Info.plist"
+    export SPECTRA_CODESIGN_ENTITLEMENTS="${SPECTRA_CODESIGN_ENTITLEMENTS:-$REPO_ROOT/native/swift/SpectraNative.entitlements}"
+fi
+
 if [[ "$(uname -s 2>/dev/null || echo unknown)" != "Darwin" ]]; then
     echo "build-swift-helper: macOS-only (swiftc + lipo)" >&2
     exit 1

@@ -115,9 +115,11 @@ describe('forwardTool — end-to-end over the mock daemon', () => {
       fps: 60,
       codec: 'h264',
       captureCursor: true,
+      captureAudio: false,
+      captureMicrophone: true,
     })
     expect(daemon.calls[0].operation).toBe('startRecording')
-    expect(daemon.calls[0].params).toMatchObject({ sessionId: 's1', fps: 60, codec: 'h264', captureCursor: true })
+    expect(daemon.calls[0].params).toMatchObject({ sessionId: 's1', fps: 60, codec: 'h264', captureCursor: true, captureAudio: false, captureMicrophone: true })
   })
 
   it('session close_all forwards closeAllSessions with no params', async () => {

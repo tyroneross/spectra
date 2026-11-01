@@ -9,6 +9,7 @@
 import Foundation
 import Observation
 import AppKit
+import AVFoundation
 
 @MainActor
 @Observable
@@ -26,6 +27,15 @@ public final class SpectraViewModel {
     public var selectedRepoPath: String?
     public var selectedRepoDisplayName: String?
     public var instructionText: String = ""
+    public var recordingTarget: String = ""
+    public var captureMicrophone = false
+    public var captureAudio = false
+    public private(set) var recordingTransition = false
+
+    public var microphoneSupported: Bool {
+        if #available(macOS 15.0, *) { return true }
+        return false
+    }
     public var recents: [RecentRepo] = []
     public var sessions: [SessionListItem] = []
     public var recordedVideos: [RecordedVideoItem] = []
@@ -39,8 +49,7 @@ public final class SpectraViewModel {
     public var showAccessibilityPanel: Bool = false
     public var showScreenRecordingPanel: Bool = false
     public var showSettings: Bool = false
-    /// Mirrors KeychainStore presence so UI can enable / disable walkthrough
-    /// without triggering a biometric prompt every time the popover renders.
+    /// Updated by explicitly authorized key actions; opening capture never probes credentials.
     public var apiKeyPresent: Bool = false
     /// Last walkthrough outcome surfaced in the UI (token tally + result).
     public var lastWalkthroughOutcomeText: String?
@@ -63,11 +72,12 @@ public final class SpectraViewModel {
 
     public var canStart: Bool {
         guard case .ready = daemonStatus else { return false }
-        return selectedRepoPath != nil && activeSessionId == nil
+        return selectedRepoPath != nil && activeSessionId == nil && !recordingTransition
+            && !recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     public var canStop: Bool {
-        activeSessionId != nil
+        activeSessionId != nil && !recordingTransition
     }
 
     public var canSave: Bool {
@@ -94,7 +104,7 @@ public final class SpectraViewModel {
         self.client = client
         self.recentsStore = recentsStore
         self.recents = recentsStore.list()
-        self.apiKeyPresent = KeychainStore.shared.hasApiKey()
+        // Owner policy: no automatic Keychain credential or presence probes.
     }
 
     // ─── Lifecycle ───────────────────────────────────────────
@@ -207,45 +217,75 @@ public final class SpectraViewModel {
     }
 
     public func startSession() async {
-        guard let repoPath = selectedRepoPath else { return }
+        guard canStart, let repoPath = selectedRepoPath else { return }
+        recordingTransition = true
+        defer { recordingTransition = false }
         lastErrorMessage = nil
         recoveryError = nil
+        // Ask only after Start, never merely for opening the popover or a switch.
+        if captureMicrophone {
+            guard microphoneSupported else {
+                recoveryError = RecoveryError(title: "Microphone recording needs macOS 15", suggestion: "Turn off Microphone to record without your voice.")
+                return
+            }
+            let granted = await AVCaptureDevice.requestAccess(for: .audio)
+            guard granted else {
+                recoveryError = RecoveryError(title: "Microphone access is off", suggestion: "Allow Spectra in System Settings → Privacy & Security → Microphone, then start again.")
+                return
+            }
+        }
         do {
-            let args: [String: Any] = [
-                "target": "auto",
-                "repoPath": repoPath,
-                "record": true,
-            ]
-            let data = try await client.callTool(name: "spectra_connect", arguments: args)
+            let target = recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines)
+            let data = try await client.callTool(name: "spectra_connect", arguments: [
+                "target": target, "repoPath": repoPath, "record": true,
+            ])
             let result = try JSONDecoder().decode(ConnectResult.self, from: data)
-            self.activeSessionId = result.sessionId
-            self.isRecording = (result.launched != nil) // optimistic; refined by poll
+            activeSessionId = result.sessionId
+            // Connecting creates a session; recording is a separate operation.
+            _ = try await client.callTool(name: "spectra_capture", arguments: [
+                "sessionId": result.sessionId, "type": "start_recording",
+                "captureMicrophone": captureMicrophone, "captureAudio": captureAudio,
+            ])
+            isRecording = true
         } catch {
             let recovery = RecoveryError.from(error, defaultTitle: SpectraCopy.errorSessionTitle)
             recoveryError = recovery
             lastErrorMessage = "\(recovery.title): \(recovery.suggestion)"
+            // Retain an allocated session so Stop can close it after a failed start.
         }
     }
 
     public func stopSession() async {
-        guard let sid = activeSessionId else { return }
+        guard canStop, let sid = activeSessionId else { return }
+        recordingTransition = true
+        defer { recordingTransition = false; refreshRecordedVideos() }
         lastErrorMessage = nil
         recoveryError = nil
-        defer { refreshRecordedVideos() }
-        // Best-effort stop recording first
-        _ = try? await client.callTool(name: "spectra_capture", arguments: [
-            "sessionId": sid,
-            "type": "stop_recording",
-        ])
-        // Then close session
         do {
+            if isRecording {
+                let data = try await client.callTool(name: "spectra_capture", arguments: [
+                    "sessionId": sid, "type": "stop_recording",
+                ])
+                // A soft alreadyStopped response does not prove a video was saved.
+                let stopped = try JSONDecoder().decode(CaptureRecordingStop.self, from: data)
+                guard !stopped.path.isEmpty else {
+                    throw DaemonError.malformedResponse("Recording did not return a saved video path. Open the project folder to inspect the capture.")
+                }
+                isRecording = false
+            }
             _ = try await client.callTool(name: "spectra_session", arguments: [
-                "action": "close",
-                "sessionId": sid,
+                "action": "close", "sessionId": sid,
             ])
-            self.activeSessionId = nil
-            self.isRecording = false
+            activeSessionId = nil
         } catch {
+            // A failed finalization has ended capture. Keep its error visible,
+            // and make the next action explicitly close the failed session.
+            if let data = try? await client.callTool(name: "spectra_session", arguments: ["action": "run", "sessionId": sid]),
+               let result = try? JSONDecoder().decode(CaptureRunResult.self, from: data),
+               let recording = result.run?.recording,
+               recording.hasEnded {
+                isRecording = false
+            }
             let recovery = RecoveryError.from(error, defaultTitle: SpectraCopy.errorStopTitle)
             recoveryError = recovery
             lastErrorMessage = "\(recovery.title): \(recovery.suggestion)"
@@ -316,7 +356,9 @@ public final class SpectraViewModel {
     /// an active recording, recents + sessions, last walkthrough outcome.
     static func previewPopulated() -> SpectraViewModel {
         let vm = SpectraViewModel()
-        vm.daemonStatus = .ready(apiVersion: 1, daemonVersion: "0.3.0")
+        vm.daemonStatus = .ready(apiVersion: DaemonClient.expectedApiVersion, daemonVersion: "0.3.0")
+        vm.recordingTarget = "Safari"
+        vm.captureMicrophone = true
         vm.selectedRepoPath = "/Users/you/dev/aurora-web"
         vm.selectedRepoDisplayName = "aurora-web"
         vm.apiKeyPresent = true

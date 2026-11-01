@@ -377,6 +377,8 @@ describe('daemon core', () => {
       }],
       singleWindowRecordingRunner: async (input: any) => {
         calls.push(`start:${input.recordingId}:${input.app}:${input.outPath}`)
+        expect(input.captureMicrophone).toBe(true)
+        expect(input.captureAudio).toBe(false)
         return {
           pid: 999,
           started: {
@@ -413,7 +415,7 @@ describe('daemon core', () => {
     })
 
     try {
-      const started = await core.startRecording({ sessionId: session.id, fps: 30, codec: 'h264', bitrate: '4M' })
+      const started = await core.startRecording({ sessionId: session.id, fps: 30, codec: 'h264', bitrate: '4M', captureMicrophone: true, captureAudio: false })
       expect(started).toMatchObject({
         recordingId: expect.stringMatching(/^recording-/),
         fps: 30,

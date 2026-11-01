@@ -194,7 +194,9 @@ embed-helpers:
 				done; \
 			fi; \
 			if [ "$${CODE_SIGNING_ALLOWED:-YES}" != "NO" ] && [ -n "$${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then \
-				codesign --force --timestamp=none --options runtime \
+				set --; \
+				if [ "$$h" = "spectra-native" ]; then set -- --entitlements "$(CURDIR)/../native/swift/SpectraNative.entitlements"; fi; \
+				codesign --force --timestamp=none --options runtime "$$@" \
 					-i "dev.spectra.$${h#spectra-}" \
 					--sign "$${EXPANDED_CODE_SIGN_IDENTITY}" "$$dest/$$h"; \
 			fi; \

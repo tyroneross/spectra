@@ -53,6 +53,7 @@ func handleRequest(_ request: Request) {
         // (which silently records by app name) can never be used for one.
         sendResult(id: request.id, .dictionary([
             "recordingSelectors": .array([.string("windowId"), .string("pid")]),
+            "captureMicrophone": .bool(true),
             "version": .int(1),
         ]))
 

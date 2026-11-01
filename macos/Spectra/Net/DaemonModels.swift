@@ -56,3 +56,19 @@ public struct ToolErrorPayload: Codable, Sendable {
     public let tool: String?
     public let hint: String?
 }
+
+/// getRun wraps its manifest; only recording recovery fields are consumed here.
+public struct CaptureRunResult: Decodable, Sendable {
+    public struct Run: Decodable, Sendable {
+        public struct Recording: Decodable, Sendable {
+            public let state: String
+            public let path: String?
+            public let error: String?
+            public var hasEnded: Bool {
+                state == "failed" || (state == "saved" && !(path ?? "").isEmpty)
+            }
+        }
+        public let recording: Recording
+    }
+    public let run: Run?
+}

@@ -124,7 +124,8 @@ export function resetSigningIdentityCache(): void {
  * Resolve which identity to sign with, honoring the guardrail env vars:
  *   - SPECTRA_CODESIGN=0                → skip (no signature touched)
  *   - SPECTRA_CODESIGN_IDENTITY=<id>    → explicit (release/notarize; 'skip' → skip)
- *   - SPECTRA_STABLE_SIGNING=0          → force ad-hoc (still stable identifier)
+ *   - Default                           → ad-hoc, no Keychain probe
+ *   - SPECTRA_STABLE_SIGNING=1          → explicitly opt into identity discovery
  *   - else, if a Developer ID identity  → devid  (grant-durable default)
  *   - else                              → ad-hoc (stable identifier, cdhash-pinned grant)
  */
@@ -138,7 +139,7 @@ export function resolveSigningIdentity(): ResolvedSigningIdentity {
     return { identity: explicit, mode: 'explicit' }
   }
 
-  if (process.env.SPECTRA_STABLE_SIGNING !== '0' && !devidUnavailable) {
+  if (process.env.SPECTRA_STABLE_SIGNING === '1' && !devidUnavailable) {
     const devId = detectDeveloperIdIdentity()
     if (devId) return { identity: devId, mode: 'devid' }
   }

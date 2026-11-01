@@ -8143,6 +8143,10 @@
             "kind": "boolean",
             "optional": true
           },
+          "captureMicrophone": {
+            "kind": "boolean",
+            "optional": true
+          },
           "codec": {
             "kind": "enum",
             "values": [
@@ -8715,5 +8719,5 @@
       ]
     }
   },
-  "hash": "0f7ed8f3f41cf5ae5407cc6980022a9aea98f9a45cd0a75ee5b353342886c181"
+  "hash": "26fafed315f032adc35766dc48ca3c56821656c69a4887f55c2fac56f5521e15"
 }

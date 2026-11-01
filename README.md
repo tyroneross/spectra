@@ -6,6 +6,16 @@ Product screenshots and demo clips go stale the moment the UI changes, and re-sh
 
 Type **`/spectra`** and describe what you want in plain language — "grab a screenshot of the settings screen", "record a 30-second demo of onboarding", "find the captures I tagged launch". That one command routes to every workflow below; you never have to pick a subcommand.
 
+For a manual Mac-app recording, open the Spectra menu-bar app, choose a project
+folder, enter the running app's name, and click **Start recording**. Operate the
+app yourself, then click **Stop**. Enable **Microphone** to include your voice
+(macOS 15 or later, using the default input), and **App audio** to include the
+app's sound. Both switches default off. Microphone permission is requested only
+when you start with it enabled. The saved MP4 combines both audio sources when
+both are enabled. API callers can pass `captureMicrophone: true` and/or
+`captureAudio: true` to `spectra_capture` with `type: "start_recording"`.
+
+
 To report a bug or request a feature: **`/spectra:submit-feedback`**.
 
 ## Install

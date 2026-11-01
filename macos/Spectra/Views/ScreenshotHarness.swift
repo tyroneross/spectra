@@ -38,14 +38,28 @@ enum ScreenshotHarness {
 
         let populated = SpectraViewModel.previewPopulated()
         let firstRun = SpectraViewModel.previewFirstRun()
+        if ProcessInfo.processInfo.environment["SPECTRA_SCREENSHOT_RECORDING_ONLY"] == "1" {
+            populated.activeSessionId = nil
+            populated.isRecording = false
+            populated.lastWalkthroughOutcomeText = nil
+            populated.sessions = []
+            populated.recordedVideos = []
+            populated.apiKeyPresent = false
+            render(MenuBarPopover(vm: populated, snapshot: true), name: "recording-ready-dark", dir: outDir, dark: true)
+            render(MenuBarPopover(vm: populated, snapshot: true), name: "recording-ready-light", dir: outDir, dark: false)
+            populated.activeSessionId = "preview-recording"
+            populated.isRecording = true
+            render(MenuBarPopover(vm: populated, snapshot: true), name: "recording-active-dark", dir: outDir, dark: true)
+            exit(0)
+        }
         let settingsVM = SpectraViewModel.previewPopulated()
 
         // Popover — the primary surface — in both schemes.
-        render(MenuBarPopover(vm: populated), name: "popover-light", dir: outDir, dark: false)
-        render(MenuBarPopover(vm: populated), name: "popover-dark", dir: outDir, dark: true)
+        render(MenuBarPopover(vm: populated, snapshot: true), name: "popover-light", dir: outDir, dark: false)
+        render(MenuBarPopover(vm: populated, snapshot: true), name: "popover-dark", dir: outDir, dark: true)
 
         // First-run popover (offline service + accessibility panel) light.
-        render(MenuBarPopover(vm: firstRun), name: "firstrun-light", dir: outDir, dark: false)
+        render(MenuBarPopover(vm: firstRun, snapshot: true), name: "firstrun-light", dir: outDir, dark: false)
 
         // Settings sheet content, both schemes.
         render(SettingsView(vm: settingsVM).frame(width: 380), name: "settings-light", dir: outDir, dark: false)
@@ -70,28 +84,19 @@ enum ScreenshotHarness {
             .background(backing)
             .environment(\.colorScheme, scheme)
 
-        let renderer = ImageRenderer(content: composed)
-        renderer.scale = 2.0
-        renderer.isOpaque = true
-
-        // SwiftUI semantic colors (Color.primary...) honor `colorScheme`, but
-        // NSColor-bridged dynamic colors (Color(nsColor: .separatorColor))
-        // resolve against the *drawing* NSAppearance — which ImageRenderer does
-        // not push. Without this, hairlines in the non-host scheme would draw
-        // with the host appearance's separator. Push the matching appearance so
-        // both schemes render faithfully.
-        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        var image: NSImage?
-        let extract = { image = renderer.nsImage }
-        if let appearance { appearance.performAsCurrentDrawingAppearance(extract) } else { extract() }
-
-        guard let image,
-              let tiff = image.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: tiff),
-              let png = rep.representation(using: .png, properties: [:]) else {
-            FileHandle.standardError.write(Data("[ScreenshotHarness] FAILED to render \(name)\n".utf8))
-            return
-        }
+        // AppKit-backed controls (switches, text fields, TextEditor) are not
+        // supported by ImageRenderer. Cache the real hosting view instead.
+        let host = NSHostingView(rootView: composed)
+        let size = host.fittingSize
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        host.displayIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        guard let png = rep.representation(using: .png, properties: [:]) else { return }
         try? png.write(to: dir.appendingPathComponent("\(name).png"))
     }
 }

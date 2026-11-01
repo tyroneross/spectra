@@ -69,6 +69,24 @@ final class SingleWindowRecordingStore {
         let bitrate = params["bitrate"]?.stringValue ?? "8M"
         let maxDuration = max(0.5, params["maxDuration"]?.doubleValue ?? params["duration"]?.doubleValue ?? 300)
         let captureAudio = params["captureAudio"]?.boolValue ?? false
+        let captureMicrophone = params["captureMicrophone"]?.boolValue ?? false
+        if captureMicrophone {
+            guard #available(macOS 15.0, *) else {
+                throw SingleWindowRecordingError(description: "Microphone recording requires macOS 15 or later.")
+            }
+            let authorized: Bool
+            switch AVCaptureDevice.authorizationStatus(for: .audio) {
+            case .authorized: authorized = true
+            case .notDetermined: authorized = await AVCaptureDevice.requestAccess(for: .audio)
+            default: authorized = false
+            }
+            guard authorized else {
+                throw SingleWindowRecordingError(description: "Microphone permission denied. Enable Spectra in System Settings > Privacy & Security > Microphone, then try again.")
+            }
+            guard AVCaptureDevice.default(for: .audio) != nil else {
+                throw SingleWindowRecordingError(description: "No microphone is available. Connect an audio input and try again.")
+            }
+        }
         let sessionId = params["sessionId"]?.stringValue
         // Exact selectors resolved by the TS caller. Either one makes the app
         // name a label, not a selector: a second instance of the same app must
@@ -101,7 +119,8 @@ final class SingleWindowRecordingStore {
             codec: codec,
             bitrate: bitrate,
             maxDuration: maxDuration,
-            captureAudio: captureAudio
+            captureAudio: captureAudio,
+            captureMicrophone: captureMicrophone
         )
         sessions[recordingId] = session
         do {
@@ -191,7 +210,8 @@ final class SingleWindowRecordingSession {
         codec: String,
         bitrate: String,
         maxDuration: Double,
-        captureAudio: Bool
+        captureAudio: Bool,
+        captureMicrophone: Bool
     ) {
         self.recordingId = recordingId
         self.sessionId = sessionId
@@ -207,7 +227,8 @@ final class SingleWindowRecordingSession {
             codec: codec,
             bitrate: bitrate,
             maxDuration: maxDuration,
-            captureAudio: captureAudio
+            captureAudio: captureAudio,
+            captureMicrophone: captureMicrophone
         )
     }
 
@@ -370,6 +391,7 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
     private let bitrate: String
     private let maxDuration: Double
     private let captureAudio: Bool
+    private let captureMicrophone: Bool
     private let size: (width: Int, height: Int)
     private let sampleQueue = DispatchQueue(label: "spectra.single-window.capture.sample")
     private let frameLock = NSLock()
@@ -378,6 +400,8 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
     private var writer: AVAssetWriter?
     private var input: AVAssetWriterInput?
     private var audioInput: AVAssetWriterInput?
+    private var microphoneInput: AVAssetWriterInput?
+    private var microphoneSampleCount = 0
     private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
     private var frameCount = 0
     private var sourceFrameCount = 0
@@ -395,7 +419,8 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         codec: String,
         bitrate: String,
         maxDuration: Double,
-        captureAudio: Bool
+        captureAudio: Bool,
+        captureMicrophone: Bool
     ) {
         self.window = window
         self.displays = displays
@@ -405,6 +430,7 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         self.bitrate = bitrate
         self.maxDuration = maxDuration
         self.captureAudio = captureAudio
+        self.captureMicrophone = captureMicrophone
         self.size = singleWindowOutputSize(for: window, displays: displays)
     }
 
@@ -459,6 +485,26 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
             audioInput = nil
         }
 
+        // Each source owns an input: interleaving microphone and system samples
+        // into one writer input creates overlapping timestamps and drops audio.
+        let microphoneInput: AVAssetWriterInput?
+        if captureMicrophone {
+            let candidate = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+                AVFormatIDKey: kAudioFormatMPEG4AAC,
+                AVSampleRateKey: 48_000,
+                AVNumberOfChannelsKey: 1,
+                AVEncoderBitRateKey: 96_000
+            ])
+            candidate.expectsMediaDataInRealTime = true
+            guard writer.canAdd(candidate) else {
+                throw SingleWindowRecordingError(description: "AVAssetWriter cannot add microphone audio input")
+            }
+            writer.add(candidate)
+            microphoneInput = candidate
+        } else {
+            microphoneInput = nil
+        }
+
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(
             assetWriterInput: input,
             sourcePixelBufferAttributes: [
@@ -472,6 +518,7 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         self.writer = writer
         self.input = input
         self.audioInput = audioInput
+        self.microphoneInput = microphoneInput
         self.adaptor = adaptor
         self.audioBaseTime = nil
 
@@ -483,6 +530,9 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         configuration.scalesToFit = true
         configuration.showsCursor = true
         configuration.capturesAudio = captureAudio
+        if #available(macOS 15.0, *) {
+            configuration.captureMicrophone = captureMicrophone
+        }
         configuration.queueDepth = 8
         if #available(macOS 14.0, *) {
             configuration.preservesAspectRatio = true
@@ -498,6 +548,10 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: sampleQueue)
         if captureAudio {
             try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: sampleQueue)
+        }
+
+        if captureMicrophone, #available(macOS 15.0, *) {
+            try stream.addStreamOutput(self, type: .microphone, sampleHandlerQueue: sampleQueue)
         }
 
         let preStartSeed = await singleWindowSeedPixelBuffer(
@@ -520,104 +574,124 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         RecordingNotice.shared.recordingStarted(noticeToken)
         defer { RecordingNotice.shared.recordingStopped(noticeToken) }
 
-        try await singleWindowStart(stream, timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds)))
-        if let preStartSeed {
-            seedFrameIfEmpty(preStartSeed)
-        }
-        if latestFrame() == nil,
-           let seed = await singleWindowSeedPixelBuffer(
-                windowID: window.windowID,
-                windowFrame: window.frame,
-                displayScale: singleWindowDisplayScale(for: window, displays: displays),
-                filter: filter,
-                configuration: configuration,
+        do {
+            try await singleWindowStart(stream, timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds)))
+            if let preStartSeed {
+                seedFrameIfEmpty(preStartSeed)
+            }
+            if latestFrame() == nil,
+               let seed = await singleWindowSeedPixelBuffer(
+                    windowID: window.windowID,
+                    windowFrame: window.frame,
+                    displayScale: singleWindowDisplayScale(for: window, displays: displays),
+                    filter: filter,
+                    configuration: configuration,
+                    width: size.width,
+                    height: size.height,
+                    timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds))
+               ) {
+                seedFrameIfEmpty(seed)
+            }
+
+            var firstFrame = latestFrame()
+            if firstFrame == nil {
+                firstFrame = await waitForFirstFrame(timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds)))
+            }
+            guard let firstFrame else {
+                try? await singleWindowStop(stream, timeoutSeconds: min(2, max(0.1, hardStop.remainingSeconds)))
+                throw singleWindowNoFramesError(for: window)
+            }
+
+            // ScreenCaptureKit audio timestamps and the host clock share a timebase.
+            // Start both audio sources at the CFR video epoch, preserving the offset
+            // between sources rather than independently moving each first sample to 0.
+            let startedAt = DispatchTime.now().uptimeNanoseconds
+            sampleQueue.sync { audioBaseTime = CMClockGetTime(CMClockGetHostTimeClock()) }
+            ready.succeed(SingleWindowReadyInfo(width: size.width, height: size.height))
+            let maxFrames = max(1, Int((maxDuration * Double(fps)).rounded()))
+            let frameIntervalNanos = UInt64((1_000_000_000.0 / Double(fps)).rounded())
+            var frameIndex = 0
+            var hitHardStop = false
+
+            while frameIndex < maxFrames && !stopControl.isStopped {
+                if hardStop.isFired {
+                    hitHardStop = true
+                    forceStop(reason: "hard_deadline")
+                    break
+                }
+                let buffer = latestFrame() ?? firstFrame
+                let presentationTime = CMTime(
+                    value: CMTimeValue(frameIndex) * ticksPerFrame,
+                    timescale: timeScale
+                )
+                try await appendFrame(
+                    buffer,
+                    at: presentationTime,
+                    timeoutNanos: max(1_000_000, min(max(frameIntervalNanos, 250_000_000), hardStop.remainingNanos))
+                )
+                frameIndex += 1
+
+                let nextDeadline = startedAt + UInt64(frameIndex) * frameIntervalNanos
+                let now = DispatchTime.now().uptimeNanoseconds
+                if nextDeadline > now {
+                    try await Task.sleep(nanoseconds: min(nextDeadline - now, hardStop.remainingNanos))
+                }
+            }
+
+            try? await singleWindowStop(stream, timeoutSeconds: min(2, max(0.1, hardStop.remainingSeconds)))
+            sampleQueue.sync {}
+
+            if let streamError, frameCount == 0 || captureMicrophone {
+                throw streamError
+            }
+            guard frameCount > 0 else {
+                throw singleWindowNoFramesError(for: window)
+            }
+
+            if captureMicrophone && microphoneSampleCount == 0 {
+                writer.cancelWriting()
+                throw SingleWindowRecordingError(description: "No microphone audio was captured. Check the selected input and Microphone permission, then try again.")
+            }
+            input.markAsFinished()
+            audioInput?.markAsFinished()
+            microphoneInput?.markAsFinished()
+            let didFinish = await singleWindowFinish(writer, timeoutSeconds: 10)
+            guard didFinish else {
+                writer.cancelWriting()
+                throw SingleWindowRecordingError(description: "Timed out finalizing AVAssetWriter for \(outputURL.path)")
+            }
+            if writer.status != .completed {
+                throw writer.error ?? SingleWindowRecordingError(description: "AVAssetWriter failed for \(outputURL.path)")
+            }
+
+            if captureAudio && captureMicrophone {
+                try await singleWindowMixAudioTracks(at: outputURL, allowSingleMicrophoneTrack: microphoneSampleCount > 0)
+            }
+            let attrs = try? FileManager.default.attributesOfItem(atPath: outputURL.path)
+            let sizeBytes = attrs?[.size] as? Int64 ?? 0
+            let durationMs = Int((Double(frameCount) / Double(fps) * 1000).rounded())
+            let reason = forcedStop()
+            let status = hitHardStop || reason == "hard_deadline"
+                ? "hard_deadline"
+                : frameIndex >= maxFrames ? "max_duration" : "stopped"
+            return SingleWindowCaptureStats(
+                path: outputURL.path,
+                durationMs: durationMs,
+                sizeBytes: sizeBytes,
+                frames: frameCount,
+                sourceFrames: sourceFrames(),
                 width: size.width,
                 height: size.height,
-                timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds))
-           ) {
-            seedFrameIfEmpty(seed)
-        }
-
-        var firstFrame = latestFrame()
-        if firstFrame == nil {
-            firstFrame = await waitForFirstFrame(timeoutSeconds: min(5, max(0.1, hardStop.remainingSeconds)))
-        }
-        guard let firstFrame else {
-            try? await singleWindowStop(stream, timeoutSeconds: min(2, max(0.1, hardStop.remainingSeconds)))
-            throw singleWindowNoFramesError(for: window)
-        }
-
-        ready.succeed(SingleWindowReadyInfo(width: size.width, height: size.height))
-
-        let startedAt = DispatchTime.now().uptimeNanoseconds
-        let maxFrames = max(1, Int((maxDuration * Double(fps)).rounded()))
-        let frameIntervalNanos = UInt64((1_000_000_000.0 / Double(fps)).rounded())
-        var frameIndex = 0
-        var hitHardStop = false
-
-        while frameIndex < maxFrames && !stopControl.isStopped {
-            if hardStop.isFired {
-                hitHardStop = true
-                forceStop(reason: "hard_deadline")
-                break
-            }
-            let buffer = latestFrame() ?? firstFrame
-            let presentationTime = CMTime(
-                value: CMTimeValue(frameIndex) * ticksPerFrame,
-                timescale: timeScale
+                status: status
             )
-            try await appendFrame(
-                buffer,
-                at: presentationTime,
-                timeoutNanos: max(1_000_000, min(max(frameIntervalNanos, 250_000_000), hardStop.remainingNanos))
-            )
-            frameIndex += 1
-
-            let nextDeadline = startedAt + UInt64(frameIndex) * frameIntervalNanos
-            let now = DispatchTime.now().uptimeNanoseconds
-            if nextDeadline > now {
-                try await Task.sleep(nanoseconds: min(nextDeadline - now, hardStop.remainingNanos))
-            }
+        } catch {
+            // A microphone/encoding/export failure must still release capture.
+            // Completed writer output stays on disk for recovery after mix errors.
+            try? await singleWindowStop(stream, timeoutSeconds: 2)
+            sampleQueue.sync {}
+            if writer.status == .writing { writer.cancelWriting() }
+            throw error
         }
-
-        try? await singleWindowStop(stream, timeoutSeconds: min(2, max(0.1, hardStop.remainingSeconds)))
-        sampleQueue.sync {}
-
-        if let streamError, frameCount == 0 {
-            throw streamError
-        }
-        guard frameCount > 0 else {
-            throw singleWindowNoFramesError(for: window)
-        }
-
-        input.markAsFinished()
-        audioInput?.markAsFinished()
-        let didFinish = await singleWindowFinish(writer, timeoutSeconds: 10)
-        guard didFinish else {
-            writer.cancelWriting()
-            throw SingleWindowRecordingError(description: "Timed out finalizing AVAssetWriter for \(outputURL.path)")
-        }
-        if writer.status != .completed {
-            throw writer.error ?? SingleWindowRecordingError(description: "AVAssetWriter failed for \(outputURL.path)")
-        }
-
-        let attrs = try? FileManager.default.attributesOfItem(atPath: outputURL.path)
-        let sizeBytes = attrs?[.size] as? Int64 ?? 0
-        let durationMs = Int((Double(frameCount) / Double(fps) * 1000).rounded())
-        let reason = forcedStop()
-        let status = hitHardStop || reason == "hard_deadline"
-            ? "hard_deadline"
-            : frameIndex >= maxFrames ? "max_duration" : "stopped"
-        return SingleWindowCaptureStats(
-            path: outputURL.path,
-            durationMs: durationMs,
-            sizeBytes: sizeBytes,
-            frames: frameCount,
-            sourceFrames: sourceFrames(),
-            width: size.width,
-            height: size.height,
-            status: status
-        )
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -625,9 +699,9 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         case .screen:
             handleScreenSampleBuffer(sampleBuffer)
         case .audio:
-            appendAudioSampleBuffer(sampleBuffer)
+            appendAudioSampleBuffer(sampleBuffer, microphone: false)
         case .microphone:
-            return
+            appendAudioSampleBuffer(sampleBuffer, microphone: true)
         @unknown default:
             return
         }
@@ -708,11 +782,11 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         }
     }
 
-    private func appendAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer) {
-        guard captureAudio,
+    private func appendAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer, microphone: Bool) {
+        guard microphone ? captureMicrophone : captureAudio,
               CMSampleBufferIsValid(sampleBuffer),
               CMSampleBufferDataIsReady(sampleBuffer),
-              let audioInput,
+              let audioInput = microphone ? microphoneInput : audioInput,
               writer?.status == .writing else {
             return
         }
@@ -722,8 +796,10 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         guard let retimed = retimedAudioSampleBuffer(sampleBuffer) else {
             return
         }
-        if !audioInput.append(retimed), let error = writer?.error {
-            streamError = error
+        if audioInput.append(retimed) {
+            if microphone { microphoneSampleCount += 1 }
+        } else {
+            streamError = writer?.error ?? SingleWindowRecordingError(description: "Failed to append requested audio")
         }
     }
 
@@ -732,10 +808,7 @@ final class SingleWindowRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @u
         guard presentationTime.isValid else {
             return nil
         }
-        if audioBaseTime == nil {
-            audioBaseTime = presentationTime
-        }
-        guard let baseTime = audioBaseTime else {
+        guard let baseTime = audioBaseTime, CMTimeCompare(presentationTime, baseTime) >= 0 else {
             return nil
         }
 
@@ -1226,5 +1299,98 @@ final class SingleWindowFinishWriterState: @unchecked Sendable {
         didResume = true
         lock.unlock()
         continuation.resume(returning: value)
+    }
+}
+
+/// Mix independent capture tracks into one ordinary playback track. Audio is
+/// encoded once; the second export copies the original video without re-encoding.
+/// Keep the source until both exports succeed so a failed mix never loses a take.
+func singleWindowMixAudioTracks(at url: URL, allowSingleMicrophoneTrack: Bool = false) async throws {
+    guard #available(macOS 15.0, *) else {
+        throw SingleWindowRecordingError(description: "Microphone recording requires macOS 15 or later")
+    }
+    let source = AVURLAsset(url: url)
+    let audioTracks = try await source.loadTracks(withMediaType: .audio)
+    // An app producing no system samples may leave the writer with only the
+    // microphone track. The caller proves microphone samples were appended;
+    // keep that playable track without rejecting an otherwise valid voice take.
+    if audioTracks.count == 1 && allowSingleMicrophoneTrack { return }
+    guard audioTracks.count == 2 else {
+        throw SingleWindowRecordingError(description: "Expected system and microphone audio tracks before mixing; found \(audioTracks.count)")
+    }
+    let audioComposition = AVMutableComposition()
+    var mixInputs: [AVMutableAudioMixInputParameters] = []
+    for sourceTrack in audioTracks {
+        guard let track = audioComposition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+            throw SingleWindowRecordingError(description: "Cannot create audio mix track")
+        }
+        let range = try await sourceTrack.load(.timeRange)
+        do { try track.insertTimeRange(range, of: sourceTrack, at: range.start) }
+        catch { throw SingleWindowRecordingError(description: "Cannot insert audio track \(sourceTrack.trackID): \(error)") }
+        let parameters = AVMutableAudioMixInputParameters(track: track)
+        parameters.setVolume(0.5, at: .zero)
+        mixInputs.append(parameters)
+    }
+    let mix = AVMutableAudioMix()
+    mix.inputParameters = mixInputs
+    let mixedAudioURL = url.deletingPathExtension().appendingPathExtension("mixed-\(UUID().uuidString).m4a")
+    let mergedURL = url.deletingPathExtension().appendingPathExtension("mixed-\(UUID().uuidString).mp4")
+    defer {
+        try? FileManager.default.removeItem(at: mixedAudioURL)
+        try? FileManager.default.removeItem(at: mergedURL)
+    }
+    guard let audioExport = AVAssetExportSession(asset: audioComposition, presetName: AVAssetExportPresetAppleM4A) else {
+        throw SingleWindowRecordingError(description: "Cannot initialize microphone/system audio mix")
+    }
+    audioExport.audioMix = mix
+    // Leave room in the daemon's 45-second stop budget for stream shutdown,
+    // writer finalization, and the final file replacement. Both exports share
+    // this deadline instead of each receiving a fresh timeout.
+    let exportDeadline = DispatchTime.now() + 25
+    do { try await singleWindowExport(audioExport, to: mixedAudioURL, as: .m4a, deadline: exportDeadline) }
+    catch { throw SingleWindowRecordingError(description: "Microphone/system audio mix failed: \(error)") }
+    let composition = AVMutableComposition()
+    let mixedAsset = AVURLAsset(url: mixedAudioURL)
+    // AVAssetTrack does not keep its originating asset alive. Hold both assets
+    // through asynchronous export, including optimized helper builds.
+    defer { withExtendedLifetime((source, mixedAsset)) {} }
+    guard let videoSource = try await source.loadTracks(withMediaType: .video).first,
+          let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid),
+          let audioSource = try await mixedAsset.loadTracks(withMediaType: .audio).first,
+          let audio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+        throw SingleWindowRecordingError(description: "Cannot assemble mixed microphone recording")
+    }
+    let videoRange = try await videoSource.load(.timeRange)
+    do { try video.insertTimeRange(videoRange, of: videoSource, at: .zero) }
+    catch { throw SingleWindowRecordingError(description: "Cannot insert video track: \(error)") }
+    video.preferredTransform = try await videoSource.load(.preferredTransform)
+    let audioRange = try await audioSource.load(.timeRange)
+    do { try audio.insertTimeRange(audioRange, of: audioSource, at: .zero) }
+    catch { throw SingleWindowRecordingError(description: "Cannot insert mixed audio track: \(error)") }
+    guard let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough) else {
+        throw SingleWindowRecordingError(description: "Cannot initialize mixed recording export")
+    }
+    export.shouldOptimizeForNetworkUse = true
+    export.timeRange = CMTimeRange(start: .zero, duration: videoRange.duration)
+    do { try await singleWindowExport(export, to: mergedURL, as: .mp4, deadline: exportDeadline) }
+    catch { throw SingleWindowRecordingError(description: "Mixed recording export failed: \(error)") }
+    _ = try FileManager.default.replaceItemAt(url, withItemAt: mergedURL)
+}
+
+@available(macOS 15.0, *)
+private func singleWindowExport(_ session: AVAssetExportSession, to url: URL, as fileType: AVFileType, deadline: DispatchTime) async throws {
+    guard DispatchTime.now() < deadline else {
+        throw SingleWindowRecordingError(description: "Timed out mixing microphone/system audio; the original take was preserved")
+    }
+    let timeout = DispatchWorkItem { session.cancelExport() }
+    DispatchQueue.global(qos: .utility).asyncAfter(deadline: deadline, execute: timeout)
+    defer { timeout.cancel() }
+    do {
+        try await session.export(to: url, as: fileType)
+    } catch {
+        if DispatchTime.now() >= deadline {
+            throw SingleWindowRecordingError(description: "Timed out mixing microphone/system audio; the original take was preserved")
+        }
+        throw error
     }
 }

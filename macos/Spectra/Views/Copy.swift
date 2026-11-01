@@ -119,7 +119,7 @@ enum SpectraCopy {
 
     // MARK: - Session actions
 
-    static let startButton = "Start capture"
+    static let startButton = "Start recording"
     static let stopButton = "Stop"
     static let revealButton = "Open in Finder"
     static let sessionsHeader = "Recent sessions"

@@ -223,6 +223,7 @@
       "bitrate",
       "captureAudio",
       "captureCursor",
+      "captureMicrophone",
       "codec",
       "composite",
       "fps",
