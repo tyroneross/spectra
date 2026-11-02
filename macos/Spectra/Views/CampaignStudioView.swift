@@ -10,6 +10,8 @@ import CryptoKit
     @Environment(\.colorScheme) private var colorScheme
     @State private var workspace: CampaignWorkspace
     @State private var production = StudioProductionModel()
+    @State private var ai = StudioDraftModel()
+    @State private var showAI = false
     @State private var stage: StudioStage = .strategy
     @State private var artifact = ""
     @State private var drafts: [String: String] = [:]
@@ -38,7 +40,7 @@ import CryptoKit
         self.preview = preview
     }
     private var dirty: Bool { workspace.brief != savedBrief || narrative != savedNarrative || drafts != savedDrafts }
-    private var busy: Bool { recorder.activeSessionId != nil || recorder.recordingTransition || production.isBusy || production.renderInProgress || pendingImportPath != nil }
+    private var busy: Bool { recorder.activeSessionId != nil || recorder.recordingTransition || production.isBusy || production.renderInProgress || pendingImportPath != nil || ai.isRunning }
     private var feature: String { workspace.selected?.id ?? "" }
     private var accent: Color { SpectraAccent.primary(for: colorScheme) }
 
@@ -79,20 +81,26 @@ import CryptoKit
                     .keyboardShortcut("o").disabled(busy)
                 Button { guarded { newTitle = ""; showNew = true } } label: { Label("New campaign", systemImage: "plus") }
                     .keyboardShortcut("n").disabled(workspace.projectURL == nil || busy)
+                Button { openDraftComposer() } label: { Label("Draft with AI", systemImage: "sparkles") }
+                    .disabled(workspace.selected == nil || !selectionLoaded || ai.isRunning)
                 Button { save() } label: { Label("Save", systemImage: "square.and.arrow.down") }
                     .keyboardShortcut("s").disabled(!dirty || workspace.selected == nil)
                 Button { showContext.toggle() } label: { Label("Campaign details", systemImage: "sidebar.right") }
                     .help("Show campaign details")
             }
         }
-        .background(StudioWindowGuard(dirty: dirty))
+        .background(StudioWindowGuard(dirty: dirty || !ai.response.isEmpty || ai.isRunning))
         .navigationTitle("Spectra Campaign Studio")
+        .sheet(isPresented: $showAI) {
+            StudioDraftComposer(model: ai, brief: workspace.brief, document: draftDocument, apply: applyDraft)
+        }
         .sheet(isPresented: $showNew) { newCampaignSheet }
         .confirmationDialog("Discard unsaved campaign edits?", isPresented: $showDiscard) {
-            Button("Discard edits", role: .destructive) { let action = pendingAction; pendingAction = nil; action?() }
+            Button("Discard edits", role: .destructive) { let action = pendingAction; pendingAction = nil; ai.clear(); action?() }
             Button("Keep editing", role: .cancel) { pendingAction = nil }
         } message: { Text("Save your changes before switching projects or campaigns to keep them.") }
         .onAppear { loadSelection() }
+        .onDisappear { ai.cancel() }
         .onChange(of: dirty) { _, value in if value { notice = nil } }
         .task {
             guard !preview else { return }
@@ -343,6 +351,7 @@ import CryptoKit
     }
     private var planningAction: some View {
         VStack(alignment: .leading, spacing: 9) {
+            Button { openDraftComposer() } label: { Label("Draft with AI…", systemImage: "sparkles") }.buttonStyle(.borderedProminent).disabled(ai.isRunning)
             Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(workspace.planningPrompt(stage: stage), forType: .string); notice = "Planning request copied. Paste it into your Spectra host-agent chat." } label: {
                 Label("Copy planning request", systemImage: "doc.on.doc")
             }.disabled(dirty)
@@ -370,7 +379,40 @@ import CryptoKit
     }
     private func feedback(_ text: String, symbol: String, color: Color) -> some View { Label(text, systemImage: symbol).font(.callout).foregroundStyle(color).fixedSize(horizontal: false, vertical: true) }
     private func perform(_ action: () throws -> Void) { do { try action(); error = nil } catch { notice = nil; self.error = error.localizedDescription } }
-    private func guarded(_ action: @escaping () -> Void) { if dirty { pendingAction = action; showDiscard = true } else { action() } }
+    private func guarded(_ action: @escaping () -> Void) { if dirty || !ai.response.isEmpty { pendingAction = action; showDiscard = true } else { action() } }
+    private func openDraftComposer() {
+        if ai.response.isEmpty {
+            switch stage {
+            case .strategy: ai.kind = .brief
+            case .storyboard: ai.kind = .storyboard
+            case .proof, .produce, .quality: ai.kind = .script
+            default: ai.kind = .concepts
+            }
+        }
+        showAI = true
+    }
+    private func draftDocument(_ kind: StudioDraftKind) -> String {
+        switch kind {
+        case .brief: return ""
+        case .concepts: return drafts["concepts.md"] ?? ""
+        case .script: return drafts["script.md"] ?? ""
+        case .storyboard: return narrative.beats.map { "\($0.role) \($0.time): \($0.message) | \($0.description) | \($0.purpose)" }.joined(separator: "\n")
+        }
+    }
+    private func applyDraft(_ value: StudioDraft) {
+        switch value.kind {
+        case .brief:
+            for (index, field) in StudioBrief.fields.enumerated() { workspace.brief[keyPath: field.1] = value.fields[StudioDraft.briefKeys[index]] ?? "" }
+            stage = .strategy
+        case .concepts: drafts["concepts.md"] = value.markdown; stage = .concepts; artifact = "concepts.md"
+        case .script: drafts["script.md"] = value.markdown; stage = .storyboard; storyboardDocuments = true; artifact = "script.md"
+        case .storyboard:
+            narrative.title = value.title
+            narrative.beats = value.beats.map { StudioBeat(role: $0.role, time: $0.time, message: $0.message, description: $0.description, purpose: $0.purpose) }
+            stage = .storyboard; storyboardDocuments = false
+        }
+        error = nil; notice = "AI draft applied to the editor. Review it, then Save to keep the changes."
+    }
     private func chooseProject() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.prompt = "Open project"
         if panel.runModal() == .OK, let url = panel.url { perform { try workspace.openProject(url); lastProjectPath = url.path; recorder.pickRepo(path: url.path); loadSelection() } }

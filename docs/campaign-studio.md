@@ -12,7 +12,13 @@ Media import and screenshots use the existing library API. Campaign media keeps 
 
 Rendering takes an existing executable `story.json`; narrative beats remain the editorial plan. The native app submits the existing asynchronous compose operation, polls scene progress, and opens the verified output movie. Check Render Status recovers visibility after a transport failure. Each render gets a fresh output directory inside the campaign; symlinked render directories are rejected. Completion means the media needs human review, with approval and privacy checks still recorded in campaign artifacts.
 
-Concept generation, evidence collection and campaign review run through the host-agent planning workflow. Save edits, then use Copy Planning Request to paste a source-backed request into the host chat. The native app does not simulate generation or advance manifest states from field coverage.
+Draft with AI generates briefs, concepts, scripts and story beats through the installed Codex CLI using ChatGPT sign-in. The composer shows readable draft content before Apply to Editor. Apply changes only the working draft; Save writes canonical campaign files. Existing unsaved editor text is included in the request. Evidence collection and campaign approval remain with the host-agent workflow.
+
+Codex generation runs in a private temporary directory with ignored user configuration/rules, no daemon, a read-only sandbox, and shell, hooks, plugins, apps, image and multi-agent features disabled. Authentication is restricted to ChatGPT and the file credential store; provider API keys and agent/runtime injection variables are excluded from the child environment. The app does not extract credentials, use Keychain, or fall back to API billing. Existing default-home CLI ChatGPT sign-in is required. Check Sign-in reports availability; plan limits and network failures retain the current draft. Cancel stops the owned process. Requests are limited to 48 KiB and draft responses to 128 KiB. Only brief/document text and direction are included; captures are not attached.
+
+Claude Code uses an explicit copy-request/paste-response handoff to the user's own session. Spectra does not route Claude subscription credentials, invoke Claude authentication, or automate its Keychain. This follows [Anthropic's current credential policy](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use). Codex behavior follows the installed CLI help and [OpenAI's non-interactive documentation](https://developers.openai.com/codex/noninteractive) and [configuration reference](https://developers.openai.com/codex/config-reference). These provider rules were checked November 1, 2026.
+
+Response JSON is available under an expandable control for import or correction. Validation requires the selected draft type, complete brief fields or nonempty document/beat content. Invalid responses never apply. Closing the composer retains its draft for reopening; project switches, window close and quit protect unapplied drafts. No generated proposal advances a campaign workflow state or establishes factual approval.
 
 ## Layout and brand
 
@@ -31,3 +37,10 @@ The spectral-ribbon S is available in `assets/brand/spectra-ribbon-master.png`, 
 - Live hardware microphone capture, permission acceptance and a new end-to-end story render were not exercised in this UI iteration. Previous recording-backend verification remains separate from this native-window check.
 
 Built artifacts and IBR screenshots are under `artifacts/studio/`; the system-installed application and LaunchAgents are unchanged.
+
+## Draft iteration verification — November 1, 2026
+
+- 36 deterministic checks passed across the draft, campaign workspace, media adapter and daemon client suites. The opt-in live Codex test also passed using ChatGPT sign-in; a separate native composer generated a brief successfully.
+- IBR inspected the composer in a 680-point-wide native preview. It verified provider switching, Claude request copy, response paste, readable preview and Apply. Imported test content was a real Codex-generated example, not a claim that Claude generated it.
+- Apply left concepts.md absent and manifest state DEFINE. Explicit Save then wrote exactly the reviewed Markdown and retained DEFINE. An unchanged generated brief correctly kept Save disabled.
+- Claude subscription execution is intentionally outside Spectra; its handoff was exercised without invoking Claude credentials. Tests and draft evidence are under artifacts/ai-drafts/.
