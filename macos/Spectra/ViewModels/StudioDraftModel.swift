@@ -1,13 +1,37 @@
 import Foundation
 import Observation
 
+enum StudioAIProvider: String, CaseIterable, Identifiable {
+    case codex, claude, cursor
+    var id: String { rawValue }
+    var title: String { switch self { case .codex: "Codex"; case .claude: "Claude"; case .cursor: "Cursor" } }
+    var bundleID: String { switch self {
+        case .codex: "com.openai.codex"
+        case .claude: "com.anthropic.claudefordesktop"
+        case .cursor: "com.todesktop.230313mzl4w4u92"
+    } }
+}
+
+enum StudioConnection: Equatable {
+    case unknown, signedIn, needsConnection, unavailable
+    static func codex(status: Int32, output: String) -> Self {
+        let text = output.lowercased()
+        if status == 0 && text.contains("logged in using chatgpt") { return .signedIn }
+        if text.contains("not logged in") || text.contains("logged in using an api key") { return .needsConnection }
+        return .unavailable
+    }
+}
+
 @MainActor @Observable final class StudioDraftModel {
+    var provider: StudioAIProvider = .codex
     var kind: StudioDraftKind = .concepts
     var direction = ""
     var response = ""
     var message: String?
-    private(set) var isRunning = false
-    private(set) var signedIn = false
+    enum Activity { case idle, checking, connecting, generating }
+    private(set) var activity: Activity = .idle
+    private(set) var connection: StudioConnection = .unknown
+    var isRunning: Bool { activity != .idle }
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var runner: DraftProcess?
 
@@ -31,6 +55,7 @@ import Observation
         return env
     }
     static let authArguments = ["-c", "cli_auth_credentials_store=\"file\"", "-c", "forced_login_method=\"chatgpt\"", "login", "status"]
+    static let connectArguments = Array(authArguments.dropLast())
     static func generateArguments(output: URL) -> [String] {
         ["--no-daemon", "-a", "never", "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
          "-c", "forced_login_method=\"chatgpt\"", "-c", "cli_auth_credentials_store=\"file\"",
@@ -40,15 +65,32 @@ import Observation
     }
     func cancel() { runner?.cancel(); task?.cancel() }
     func clear() { response = ""; message = nil }
-    func checkSignIn() {
-        start { executable, runner, directory in
-            let result = try await runner.run(executable: executable, arguments: Self.authArguments, input: "", directory: directory, environment: Self.environment, timeout: 15)
-            self.signedIn = result.status == 0 && (result.output + result.error).lowercased().contains("chatgpt")
-            self.message = self.signedIn ? "ChatGPT sign-in detected. Your Codex plan limits apply." : "Sign in with ChatGPT using codex login in Terminal, then check again. No API billing fallback is used."
+    func refreshConnection() {
+        start(activity: .checking) { executable, runner, directory in
+            try await self.readConnection(executable: executable, runner: runner, directory: directory)
+        }
+    }
+    func connect() {
+        start(activity: .connecting) { executable, runner, directory in
+            self.message = "Finish signing in with ChatGPT in your browser."
+            let result = try await runner.run(executable: executable, arguments: Self.connectArguments, input: "", directory: directory, environment: Self.environment, timeout: 300)
+            try Task.checkCancellation()
+            guard result.status == 0 else { throw DraftFailure("Connection was not completed. Retry Connect when ready; your draft is retained.") }
+            try await self.readConnection(executable: executable, runner: runner, directory: directory)
+        }
+    }
+    private func readConnection(executable: URL, runner: DraftProcess, directory: URL) async throws {
+        let result = try await runner.run(executable: executable, arguments: Self.authArguments, input: "", directory: directory, environment: Self.environment, timeout: 15)
+        try Task.checkCancellation()
+        connection = StudioConnection.codex(status: result.status, output: result.output + result.error)
+        switch connection {
+        case .signedIn: message = nil
+        case .needsConnection: message = "Connect your ChatGPT account to generate here."
+        default: message = "Could not verify Codex sign-in. Retry the connection check."
         }
     }
     func generate(prompt: String) {
-        start { executable, runner, directory in
+        start(activity: .generating) { executable, runner, directory in
             let output = directory.appendingPathComponent("draft.json")
             let result = try await runner.run(executable: executable, arguments: Self.generateArguments(output: output), input: prompt, directory: directory, environment: Self.environment)
             try Task.checkCancellation()
@@ -60,19 +102,19 @@ import Observation
             self.message = "Draft ready. Review the facts and wording, then apply it to the editor."
         }
     }
-    private func start(_ operation: @escaping @MainActor (URL, DraftProcess, URL) async throws -> Void) {
+    private func start(activity: Activity, _ operation: @escaping @MainActor (URL, DraftProcess, URL) async throws -> Void) {
         guard !isRunning else { return }
-        guard let executable = Self.executable() else { message = "Codex CLI is not installed in a supported location. Install it, sign in with ChatGPT, then try again."; return }
-        isRunning = true; message = nil
+        guard let executable = Self.executable() else { connection = .unavailable; message = "Install Codex CLI to connect your ChatGPT account."; return }
+        self.activity = activity; message = nil
         let process = DraftProcess(); runner = process
         task = Task {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("spectra-draft-\(UUID().uuidString)")
-            defer { try? FileManager.default.removeItem(at: directory); isRunning = false; runner = nil; task = nil }
+            defer { try? FileManager.default.removeItem(at: directory); self.activity = .idle; runner = nil; task = nil }
             do {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
                 try await operation(executable, process, directory)
-            } catch is CancellationError { message = "Generation cancelled. Your existing draft is retained." }
-            catch { message = (error as? DraftFailure)?.message ?? "The draft could not be completed. Check your CLI setup and try again." }
+            } catch is CancellationError { if activity != .generating { connection = .unknown }; message = "Cancelled. Your existing draft is retained." }
+            catch { if activity != .generating { connection = .unavailable }; message = (error as? DraftFailure)?.message ?? "The request could not be completed. Check your CLI setup and try again." }
         }
     }
 }

@@ -23,7 +23,11 @@ import CryptoKit
     @State private var notice: String?
     @State private var showNew = false
     @State private var newTitle = ""
-    @State private var showContext = true
+    @State private var showContext = false
+    @State private var showMoreBrief = false
+    @State private var showRender = false
+    @State private var scriptedCapture = false
+    @State private var showPlanningTools = false
     @State private var showInstructions = false
     @State private var storyboardDocuments = false
     @AppStorage("studio.projectPath") private var lastProjectPath = ""
@@ -34,10 +38,11 @@ import CryptoKit
     @State private var studioSession: String?
     private let preview: Bool
 
-    init(recorder: SpectraViewModel, workspace: CampaignWorkspace? = nil, preview: Bool = false) {
+    init(recorder: SpectraViewModel, workspace: CampaignWorkspace? = nil, preview: Bool = false, previewAgentCapture: Bool = false) {
         self.recorder = recorder
         _workspace = State(initialValue: workspace ?? CampaignWorkspace())
         self.preview = preview
+        _scriptedCapture = State(initialValue: preview && previewAgentCapture)
     }
     private var dirty: Bool { workspace.brief != savedBrief || narrative != savedNarrative || drafts != savedDrafts }
     private var busy: Bool { recorder.activeSessionId != nil || recorder.recordingTransition || production.isBusy || production.renderInProgress || pendingImportPath != nil || ai.isRunning }
@@ -50,7 +55,12 @@ import CryptoKit
             VStack(spacing: 0) {
                 campaignBar
                 Divider()
-                if compact { stages(compact: true).padding(16); Divider() }
+                if compact {
+                    Picker("Stage", selection: $stage) {
+                        ForEach(StudioStage.allCases) { Text($0.title).tag($0) }
+                    }.padding(.horizontal, 22).padding(.vertical, 12)
+                    Divider()
+                }
                 HStack(spacing: 0) {
                     if !compact { sidebar.frame(width: 198); Divider() }
                     if workspace.selected == nil { emptyState.frame(maxWidth: .infinity, maxHeight: .infinity) }
@@ -74,6 +84,7 @@ import CryptoKit
             .background(Color(nsColor: .windowBackgroundColor))
         }
         .frame(minWidth: 680, minHeight: 540)
+        .font(StudioText.body)
         .tint(accent)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -99,8 +110,10 @@ import CryptoKit
             Button("Discard edits", role: .destructive) { let action = pendingAction; pendingAction = nil; ai.clear(); action?() }
             Button("Keep editing", role: .cancel) { pendingAction = nil }
         } message: { Text("Save your changes before switching projects or campaigns to keep them.") }
-        .onAppear { loadSelection() }
+        .onAppear { loadSelection(); if preview && scriptedCapture { stage = .produce } }
         .onDisappear { ai.cancel() }
+        .onChange(of: stage) { _, value in artifact = value.artifactNames.first ?? "" }
+        .onChange(of: production.renderInProgress) { _, value in if value { showRender = true } }
         .onChange(of: dirty) { _, value in if value { notice = nil } }
         .task {
             guard !preview else { return }
@@ -136,10 +149,10 @@ import CryptoKit
             SpectraBrandMark(size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(workspace.selected?.title ?? "Campaign Studio").font(.headline).lineLimit(1)
-                Text(preview ? "Example project · local preview" : workspace.projectURL?.lastPathComponent ?? "Choose a project to begin").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(preview ? "Example project · local preview" : workspace.projectURL?.lastPathComponent ?? "Choose a project to begin").font(StudioText.support).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 12)
-            if dirty { Label("Unsaved", systemImage: "circle.fill").font(.caption).foregroundStyle(.secondary) }
+            if dirty { Label("Unsaved", systemImage: "circle.fill").font(StudioText.support).foregroundStyle(.secondary) }
             if !workspace.campaigns.isEmpty {
                 Menu {
                     ForEach(workspace.campaigns) { campaign in
@@ -151,11 +164,11 @@ import CryptoKit
     }
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text("WORKSPACE").font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(.secondary)
+            Text("WORKSPACE").font(StudioText.support.weight(.semibold)).tracking(1.5).foregroundStyle(.secondary)
             stages(compact: false)
             Spacer()
             Button { revealCampaign() } label: { Label("Campaign files", systemImage: "folder") }.buttonStyle(.plain).disabled(workspace.selected == nil)
-            Text("Shared with Spectra’s planning workflow").font(.caption).foregroundStyle(.secondary)
+            Text("Shared with Spectra’s planning workflow").font(StudioText.support).foregroundStyle(.secondary)
         }.padding(20).background(.regularMaterial)
     }
     private func stages(compact: Bool) -> some View {
@@ -164,9 +177,9 @@ import CryptoKit
             ForEach(Array(StudioStage.allCases.enumerated()), id: \.element.id) { index, item in
                 Button { stage = item; artifact = item.artifactNames.first ?? "" } label: {
                     HStack(spacing: 9) {
-                        Text("\(index + 1)").font(.caption.monospacedDigit()).frame(width: 22, height: 22)
+                        Text("\(index + 1)").font(StudioText.support.monospacedDigit()).frame(width: 22, height: 22)
                             .background(stage == item ? accent.opacity(0.18) : Color.secondary.opacity(0.08), in: Circle())
-                        Text(item.title).font(.subheadline.weight(stage == item ? .semibold : .regular))
+                        Text(item.title).font(StudioText.body.weight(stage == item ? .semibold : .regular))
                         Spacer(minLength: 0)
                     }.padding(8).background(stage == item ? accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 8))
                         .contentShape(Rectangle())
@@ -177,7 +190,7 @@ import CryptoKit
     private var stageHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("\(stage.title.uppercased()) · \((StudioStage.allCases.firstIndex(of: stage) ?? 0) + 1) OF 6")
-                .font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(accent)
+                .font(StudioText.support.weight(.semibold)).tracking(1.5).foregroundStyle(accent)
             Text(stage == .strategy ? "Give your story a clear direction." : stage.title)
                 .font(.largeTitle.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
             Text(stage.subtitle).foregroundStyle(.secondary)
@@ -200,15 +213,23 @@ import CryptoKit
     }
     private var briefEditor: some View {
         VStack(alignment: .leading, spacing: 20) {
-            ForEach(StudioBrief.fields, id: \.0) { title, keyPath in
+            briefFields(StudioBrief.fields.filter { ["Product", "Primary audience", "Desired action"].contains($0.0) })
+            DisclosureGroup("More brief details", isExpanded: $showMoreBrief) {
+                briefFields(StudioBrief.fields.filter { !["Product", "Primary audience", "Desired action"].contains($0.0) }).padding(.top, 14)
+            }
+            Divider()
+            planningAction
+        }
+    }
+    private func briefFields(_ fields: [(String, WritableKeyPath<StudioBrief, String>)]) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(fields, id: \.0) { title, keyPath in
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(title).font(.subheadline.weight(.semibold))
+                    Text(title).font(StudioText.body.weight(.semibold))
                     TextField(placeholder(keyPath), text: Binding(get: { workspace.brief[keyPath: keyPath] }, set: { workspace.brief[keyPath: keyPath] = $0 }), axis: .vertical)
                         .textFieldStyle(.roundedBorder).lineLimit(2...4).accessibilityLabel(title)
                 }
             }
-            Divider()
-            planningAction
         }
     }
     private func placeholder(_ keyPath: WritableKeyPath<StudioBrief, String>) -> String {
@@ -230,12 +251,12 @@ import CryptoKit
                 Picker("Document", selection: $artifact) { ForEach(editableDocuments, id: \.self) { Text($0).tag($0) } }
             } else { Text(artifact).font(.subheadline.monospaced()).foregroundStyle(.secondary) }
             TextEditor(text: Binding(get: { drafts[artifact] ?? "" }, set: { drafts[artifact] = $0 }))
-                .font(.body.monospaced()).frame(minHeight: 320).padding(8)
+                .font(StudioText.body.monospaced()).frame(minHeight: 320).padding(8)
                 .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(.separator))
                 .accessibilityLabel("\(artifact) editor")
             Text("Edit the shared campaign document. Save writes this file; campaign approval stays with the planning workflow.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(StudioText.support).foregroundStyle(.secondary)
             planningAction
         }
     }
@@ -262,13 +283,13 @@ import CryptoKit
             }
             Button { narrative.beats.append(StudioBeat()) } label: { Label("Add beat", systemImage: "plus") }.disabled(narrative.beats.count >= 50)
             Divider()
-            Text("Capture instructions can be added during production. You can start recording without them.").font(.callout).foregroundStyle(.secondary)
+            Text("Capture instructions can be added during production. You can start recording without them.").font(StudioText.body).foregroundStyle(.secondary)
             planningAction
         }
     }
     private func labeledField(_ label: String, text: Binding<String>, prompt: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(label).font(StudioText.support.weight(.semibold)).foregroundStyle(.secondary)
             TextField(prompt, text: text, axis: .vertical).lineLimit(2...5).accessibilityLabel(label)
         }
     }
@@ -278,12 +299,38 @@ import CryptoKit
     }
     private var produceView: some View {
         VStack(alignment: .leading, spacing: 22) {
-            StudioRecorderView(recorder: recorder, studioSession: $studioSession, preview: preview, prepareRecording: {
-                if let project = workspace.projectURL { recorder.pickRepo(path: project.path) }
-            }, recordingSaved: { url in pendingImportPath = url.path })
-            DisclosureGroup("Capture instructions (optional)", isExpanded: $showInstructions) {
-                TextEditor(text: Binding(get: { drafts["production-plan.md"] ?? "" }, set: { drafts["production-plan.md"] = $0 }))
-                    .font(.body).frame(minHeight: 160).padding(.top, 10).accessibilityLabel("Capture instructions")
+            Picker("Capture mode", selection: $scriptedCapture) {
+                Text("Record manually").tag(false)
+                Text("Capture with an agent").tag(true)
+            }.pickerStyle(.segmented).disabled(recorder.activeSessionId != nil)
+            if scriptedCapture && recorder.activeSessionId == nil {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Describe the steps; your agent drives the app.").font(.headline)
+                    Text("IBR drives and verifies the steps. Spectra records the video.").foregroundStyle(.secondary)
+                    TextField("App name, URL, or pid:1234", text: $recorder.recordingTarget).textFieldStyle(.roundedBorder).accessibilityLabel("Agent capture target")
+                    Toggle("Microphone · include my voice", isOn: $recorder.captureMicrophone).disabled(!recorder.microphoneSupported)
+                    Toggle("App audio", isOn: $recorder.captureAudio)
+                    DisclosureGroup("Capture steps (optional)", isExpanded: $showInstructions) {
+                        TextEditor(text: Binding(get: { drafts["production-plan.md"] ?? "" }, set: { drafts["production-plan.md"] = $0 }))
+                            .font(StudioText.body).frame(minHeight: 160).padding(.top, 10).accessibilityLabel("Capture instructions")
+                    }
+                    Button("Copy agent capture request") {
+                        do {
+                            let request = try StudioCaptureRequest.make(target: recorder.recordingTarget, instructions: drafts["production-plan.md"] ?? "", project: workspace.projectURL?.path ?? "", campaign: workspace.selected?.directory.path ?? "", microphone: recorder.captureMicrophone, appAudio: recorder.captureAudio)
+                            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(request, forType: .string)
+                            notice = "Capture request copied. Paste it into your agent session to review and run."
+                        } catch { self.error = error.localizedDescription }
+                    }.buttonStyle(.borderedProminent).disabled(recorder.recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Text("Copies a request for you to review and run in your agent.").font(StudioText.support).foregroundStyle(.secondary)
+                }
+            } else {
+                StudioRecorderView(recorder: recorder, studioSession: $studioSession, preview: preview, prepareRecording: {
+                    if let project = workspace.projectURL { recorder.pickRepo(path: project.path) }
+                }, recordingSaved: { url in pendingImportPath = url.path })
+                DisclosureGroup("Capture notes (optional)", isExpanded: $showInstructions) {
+                    TextEditor(text: Binding(get: { drafts["production-plan.md"] ?? "" }, set: { drafts["production-plan.md"] = $0 }))
+                        .font(StudioText.body).frame(minHeight: 160).padding(.top, 10).accessibilityLabel("Capture instructions")
+                }
             }
             Divider()
             HStack {
@@ -307,44 +354,49 @@ import CryptoKit
                 }
             }
             if let message = production.errorMessage { feedback(message, symbol: "exclamationmark.triangle", color: .orange) }
-            if let message = production.statusMessage { Text(message).font(.caption).foregroundStyle(.secondary) }
+            if let message = production.statusMessage { Text(message).font(StudioText.support).foregroundStyle(.secondary) }
             Divider()
-            Text("Render a story").font(.headline)
-            Text("Choose a Spectra story.json with scene sources and timing. Story beats above remain your editorial plan.").font(.callout).foregroundStyle(.secondary)
-            Button("Choose story plan and render…") { chooseRender() }.disabled(production.isBusy || production.renderInProgress || recorder.activeSessionId != nil || preview)
-            if production.renderState != "idle" {
-                Text("Render: \(production.renderState.capitalized)").font(.subheadline.weight(.medium))
-                if production.renderInProgress {
-                    ProgressView(value: Double(production.renderCompletedScenes), total: Double(max(1, production.renderTotalScenes)))
-                    Text("\(production.renderCompletedScenes) of \(production.renderTotalScenes) scenes").font(.caption).foregroundStyle(.secondary)
-                }
-                Button("Check render status") { Task { await production.refreshRenderStatus() } }.disabled(production.isBusy)
-                if let url = production.renderVideoURL { Button("Preview rendered video") { NSWorkspace.shared.open(url) }; Text("Ready for human review").foregroundStyle(.secondary) }
-                if let url = production.renderOutputDirectory { Button("Show render files") { NSWorkspace.shared.open(url) } }
+            DisclosureGroup("Render tools", isExpanded: $showRender) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Render a story").font(.headline)
+                    Text("Choose a Spectra story.json with scene sources and timing. Story beats above remain your editorial plan.").font(StudioText.body).foregroundStyle(.secondary)
+                    Button("Choose story plan and render…") { chooseRender() }.disabled(production.isBusy || production.renderInProgress || recorder.activeSessionId != nil || preview)
+                    if production.renderState != "idle" {
+                        Text("Render: \(production.renderState.capitalized)").font(StudioText.body.weight(.medium))
+                        if production.renderInProgress {
+                            ProgressView(value: Double(production.renderCompletedScenes), total: Double(max(1, production.renderTotalScenes)))
+                            Text("\(production.renderCompletedScenes) of \(production.renderTotalScenes) scenes").font(StudioText.support).foregroundStyle(.secondary)
+                        }
+                        Button("Check render status") { Task { await production.refreshRenderStatus() } }.disabled(production.isBusy)
+                        if let url = production.renderVideoURL { Button("Preview rendered video") { NSWorkspace.shared.open(url) }; Text("Ready for human review").foregroundStyle(.secondary) }
+                        if let url = production.renderOutputDirectory { Button("Show render files") { NSWorkspace.shared.open(url) } }
+                    }
+                }.padding(.top, 12)
             }
+
         }
     }
     private var contextContent: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Campaign details").font(.headline)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Workflow state").font(.caption).foregroundStyle(.secondary)
-                Text(workspace.selected?.state.replacingOccurrences(of: "_", with: " ") ?? "DEFINE").font(.subheadline.weight(.semibold))
-                Text("Viewing a stage does not mark it complete.").font(.caption).foregroundStyle(.secondary)
+                Text("Workflow state").font(StudioText.support).foregroundStyle(.secondary)
+                Text(workspace.selected?.state.replacingOccurrences(of: "_", with: " ") ?? "DEFINE").font(StudioText.body.weight(.semibold))
+                Text("Viewing a stage does not mark it complete.").font(StudioText.support).foregroundStyle(.secondary)
             }
             Divider()
             VStack(alignment: .leading, spacing: 8) {
-                Text("Brief coverage").font(.subheadline.weight(.semibold))
+                Text("Brief coverage").font(StudioText.body.weight(.semibold))
                 Text("\(8 - workspace.brief.missingFields.count) of 8 fields filled").foregroundStyle(.secondary)
                 ProgressView(value: Double(8 - workspace.brief.missingFields.count), total: 8).accessibilityLabel("Brief fields filled")
-                ForEach(workspace.brief.missingFields, id: \.self) { Text("○ \($0)").font(.caption).foregroundStyle(.secondary) }
+                ForEach(workspace.brief.missingFields, id: \.self) { Text("○ \($0)").font(StudioText.support).foregroundStyle(.secondary) }
             }
             Divider()
-            Text("Review").font(.subheadline.weight(.semibold))
+            Text("Review").font(StudioText.body.weight(.semibold))
             if let score = workspace.selected?.score { Text("Recorded audit score: \(score, specifier: "%.0f")") }
             if let blockers = workspace.selected?.blockers, !blockers.isEmpty {
-                ForEach(blockers, id: \.self) { Text($0).font(.callout).foregroundStyle(.orange) }
-            } else { Text("No blockers recorded. Run the campaign review before release.").font(.callout).foregroundStyle(.secondary) }
+                ForEach(blockers, id: \.self) { Text($0).font(StudioText.body).foregroundStyle(.orange) }
+            } else { Text("No blockers recorded. Run the campaign review before release.").font(StudioText.body).foregroundStyle(.secondary) }
             Button("Refresh files") { guarded { perform { try workspace.refresh(); if let selected = workspace.selected { try workspace.select(selected) }; loadSelection() } } }.disabled(busy)
             Button("Show campaign folder") { revealCampaign() }
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -352,11 +404,13 @@ import CryptoKit
     private var planningAction: some View {
         VStack(alignment: .leading, spacing: 9) {
             Button { openDraftComposer() } label: { Label("Draft with AI…", systemImage: "sparkles") }.buttonStyle(.borderedProminent).disabled(ai.isRunning)
-            Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(workspace.planningPrompt(stage: stage), forType: .string); notice = "Planning request copied. Paste it into your Spectra host-agent chat." } label: {
-                Label("Copy planning request", systemImage: "doc.on.doc")
-            }.disabled(dirty)
-            Text(dirty ? "Save your changes before copying the planning request." : "Use your host-agent chat to generate concepts, connect evidence, or run the campaign review.")
-                .font(.caption).foregroundStyle(.secondary)
+            DisclosureGroup("More planning tools", isExpanded: $showPlanningTools) {
+                Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(workspace.planningPrompt(stage: stage), forType: .string); notice = "Planning request copied. Paste it into your Spectra host-agent chat." } label: {
+                    Label("Copy planning request", systemImage: "doc.on.doc")
+                }.disabled(dirty)
+                Text(dirty ? "Save your changes before copying the planning request." : "Use your host-agent chat to generate concepts, connect evidence, or run the campaign review.")
+                    .font(StudioText.support).foregroundStyle(.secondary)
+            }
         }
     }
     private var emptyState: some View {
@@ -372,12 +426,12 @@ import CryptoKit
         VStack(alignment: .leading, spacing: 18) {
             Text("New campaign").font(.title2.weight(.semibold))
             TextField("Campaign title", text: $newTitle).textFieldStyle(.roundedBorder).onSubmit { createCampaign() }
-            Text("Saved inside this project’s .spectra/campaigns folder.").font(.caption).foregroundStyle(.secondary)
-            if let error { Text(error).font(.caption).foregroundStyle(.orange) }
+            Text("Saved inside this project’s .spectra/campaigns folder.").font(StudioText.support).foregroundStyle(.secondary)
+            if let error { Text(error).font(StudioText.support).foregroundStyle(.orange) }
             HStack { Spacer(); Button("Cancel") { showNew = false }; Button("Create") { createCampaign() }.buttonStyle(.borderedProminent).disabled(newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
         }.padding(24).frame(width: 420)
     }
-    private func feedback(_ text: String, symbol: String, color: Color) -> some View { Label(text, systemImage: symbol).font(.callout).foregroundStyle(color).fixedSize(horizontal: false, vertical: true) }
+    private func feedback(_ text: String, symbol: String, color: Color) -> some View { Label(text, systemImage: symbol).font(StudioText.body).foregroundStyle(color).fixedSize(horizontal: false, vertical: true) }
     private func perform(_ action: () throws -> Void) { do { try action(); error = nil } catch { notice = nil; self.error = error.localizedDescription } }
     private func guarded(_ action: @escaping () -> Void) { if dirty || !ai.response.isEmpty { pendingAction = action; showDiscard = true } else { action() } }
     private func openDraftComposer() {
@@ -460,12 +514,13 @@ private struct StudioRecorderView: View {
     let preview: Bool
     let prepareRecording: () -> Void
     let recordingSaved: (URL) -> Void
+    @State private var showDiagnostics = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack { Text("Record the product").font(.headline); Spacer(); Label(recorder.headerStatus, systemImage: recorder.isRecording ? "record.circle.fill" : "circle").font(.caption).foregroundStyle(recorder.isRecording ? .red : .secondary) }
+            HStack { Text("Record the product").font(.headline); Spacer(); Label(recorder.headerStatus, systemImage: recorder.isRecording ? "record.circle.fill" : "circle").font(StudioText.support).foregroundStyle(recorder.isRecording ? .red : .secondary) }
             TextField("App name, URL, or pid:1234", text: $recorder.recordingTarget).textFieldStyle(.roundedBorder).disabled(recorder.activeSessionId != nil).accessibilityLabel("Recording target")
             Toggle("Microphone · record your voice", isOn: $recorder.captureMicrophone).disabled(!recorder.microphoneSupported || recorder.activeSessionId != nil)
-            if !recorder.microphoneSupported { Text("Microphone capture requires macOS 15 or later.").font(.caption).foregroundStyle(.secondary) }
+            if !recorder.microphoneSupported { Text("Microphone capture requires macOS 15 or later.").font(StudioText.support).foregroundStyle(.secondary) }
             Toggle("App audio · include sound from the app", isOn: $recorder.captureAudio).disabled(recorder.activeSessionId != nil)
             HStack {
                 Button {
@@ -487,10 +542,14 @@ private struct StudioRecorderView: View {
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 if recorder.recordingTransition { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("Check service") { Task { await recorder.checkDaemon() } }.disabled(recorder.recordingTransition)
+
             }
-            if let recovery = recorder.recoveryError { Text("\(recovery.title)\n\(recovery.suggestion)").font(.callout).foregroundStyle(.orange) }
-            Text("Microphone access is requested when you start recording with voice enabled.").font(.caption).foregroundStyle(.secondary)
+            if let recovery = recorder.recoveryError { Text("\(recovery.title)\n\(recovery.suggestion)").font(StudioText.body).foregroundStyle(.orange) }
+            DisclosureGroup("Recording details", isExpanded: $showDiagnostics) {
+                Button("Refresh recording service") { Task { await recorder.checkDaemon() } }.disabled(recorder.recordingTransition)
+                Text("Microphone access is requested when you start recording with voice enabled.").font(StudioText.support).foregroundStyle(.secondary)
+            }
+            Text("Record your actions, then stop to save the take.").font(StudioText.support).foregroundStyle(.secondary)
         }
     }
 }

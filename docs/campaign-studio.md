@@ -44,3 +44,15 @@ Built artifacts and IBR screenshots are under `artifacts/studio/`; the system-in
 - IBR inspected the composer in a 680-point-wide native preview. It verified provider switching, Claude request copy, response paste, readable preview and Apply. Imported test content was a real Codex-generated example, not a claim that Claude generated it.
 - Apply left concepts.md absent and manifest state DEFINE. Explicit Save then wrote exactly the reviewed Markdown and retained DEFINE. An unchanged generated brief correctly kept Save disabled.
 - Claude subscription execution is intentionally outside Spectra; its handoff was exercised without invoking Claude credentials. Tests and draft evidence are under artifacts/ai-drafts/.
+
+## Connections and simpler capture (November 1 update)
+
+The composer verifies Codex sign-in automatically on entry and when returning to the app. It displays Signed in · ChatGPT, Not connected with Connect Codex, or an unavailable state with retry. Connect runs official browser sign-in with the existing file credential store after the user clicks; it never initiates sign-in on opening the sheet. A new login was not needed during validation.
+
+Claude and Cursor have Copy request, Open app and Paste response controls. These are user-session handoffs, not verified native connections. No Claude/Cursor credential or Keychain probes run. Automatic CLI connections need an approved provider integration and credential path; Keychain permission alone does not establish provider-policy eligibility.
+
+Studio text uses 14pt content and 13pt supporting copy. The brief initially shows product, audience and desired action; other fields, campaign details, provider details, JSON, diagnostics and rendering remain reachable through disclosures. Compact windows use a stage picker. Active shared recording always exposes Stop, including when agent capture was selected.
+
+Produce offers Record manually and Capture with an agent. The agent option copies a bounded request with target, optional steps, audio choices and project/campaign scope. The request assigns IBR interaction/verification and Spectra recording/media ownership, requires review before actions and verified output before success, and provides manual fallback. This is a host-agent handoff; the native app does not embed or execute IBR scripts. The manual recorder and existing library/render pipeline remain intact.
+
+Architecture and product comparison: [connection and capture assessment](connection-capture-assessment.md). Evidence and local builds are under artifacts/connections-ui; the system installation is unchanged.

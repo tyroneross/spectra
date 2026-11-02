@@ -23,7 +23,10 @@ import AppKit
             workspace.brief.successMetric = "First useful video saved."
             try workspace.saveBrief()
             let recorder = SpectraViewModel.studioPreview()
-            let host = NSHostingView(rootView: CampaignStudioView(recorder: recorder, workspace: workspace, preview: true).preferredColorScheme(ProcessInfo.processInfo.environment["SPECTRA_STUDIO_APPEARANCE"] == "light" ? .light : .dark))
+            // Isolated active-session fixture verifies Stop remains reachable; no service call.
+            let active = ProcessInfo.processInfo.environment["SPECTRA_STUDIO_ACTIVE_RECORDING"] == "1"
+            if active { recorder.activeSessionId = "preview-active"; recorder.isRecording = true }
+            let host = NSHostingView(rootView: CampaignStudioView(recorder: recorder, workspace: workspace, preview: true, previewAgentCapture: active).preferredColorScheme(ProcessInfo.processInfo.environment["SPECTRA_STUDIO_APPEARANCE"] == "light" ? .light : .dark))
             let width = Double(ProcessInfo.processInfo.environment["SPECTRA_STUDIO_WIDTH"] ?? "1140") ?? 1140
             let panel = NSWindow(contentRect: NSRect(x: 100, y: 100, width: width, height: 780), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
             panel.title = "Spectra Campaign Studio · Design Preview"

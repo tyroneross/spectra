@@ -173,3 +173,10 @@ enum SpectraRadius {
     static let card: CGFloat = 6
     static let panel: CGFloat = 10
 }
+
+// Studio is a reading/editor surface, with a larger baseline than the menu-bar utility.
+// Native points: 14 for working content, 13 for supporting copy; no 10pt captions.
+enum StudioText {
+    static let body: Font = .system(size: 14)
+    static let support: Font = .system(size: 13)
+}

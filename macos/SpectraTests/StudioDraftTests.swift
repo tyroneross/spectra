@@ -44,6 +44,27 @@ final class StudioDraftTests: XCTestCase {
         let env = StudioDraftModel.environment
         for key in ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CODEX_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "CODEX_THREAD_ID", "NODE_OPTIONS", "DYLD_INSERT_LIBRARIES"] { XCTAssertNil(env[key]) }
     }
+    func testConnectionStatusDoesNotConfuseFailuresOrAPIAuthWithSubscription() {
+        XCTAssertEqual(StudioConnection.codex(status: 0, output: "Logged in using ChatGPT"), .signedIn)
+        XCTAssertEqual(StudioConnection.codex(status: 1, output: "Not logged in"), .needsConnection)
+        XCTAssertEqual(StudioConnection.codex(status: 0, output: "Logged in using an API key"), .needsConnection)
+        XCTAssertEqual(StudioConnection.codex(status: 1, output: "Network unavailable"), .unavailable)
+        XCTAssertEqual(StudioConnection.codex(status: 0, output: "Unexpected response"), .unavailable)
+    }
+    @MainActor func testConnectUsesOfficialLoginAndExistingFileStore() {
+        XCTAssertEqual(StudioDraftModel.connectArguments.last, "login")
+        XCTAssertTrue(StudioDraftModel.connectArguments.contains("cli_auth_credentials_store=\"file\""))
+        XCTAssertTrue(StudioDraftModel.connectArguments.contains("forced_login_method=\"chatgpt\""))
+        XCTAssertEqual(StudioAIProvider.allCases.count, 3)
+    }
+    func testCaptureHandoffCarriesAudioScopeAndLiteralStepsWithoutExecuting() throws {
+        let text = try StudioCaptureRequest.make(target: "Example $(literal)", instructions: "Show settings", project: "/tmp/project", campaign: "/tmp/project/campaign", microphone: true, appAudio: false)
+        XCTAssertTrue(text.contains("Example $(literal)"))
+        XCTAssertTrue(text.contains("microphoneRequested")); XCTAssertTrue(text.contains("/tmp/project"))
+        XCTAssertTrue(text.contains("one action owner")); XCTAssertTrue(text.contains("Do not access Keychain"))
+        XCTAssertThrowsError(try StudioCaptureRequest.make(target: " ", instructions: "", microphone: false, appAudio: false))
+        XCTAssertThrowsError(try StudioCaptureRequest.make(target: "App", instructions: String(repeating: "x", count: 50000), microphone: false, appAudio: false))
+    }
     func testProcessReceivesPromptThroughStdin() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
