@@ -27,8 +27,66 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
-    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay", "page"]>>;
     draft: z.ZodOptional<z.ZodString>;
+    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -56,8 +114,66 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
-    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay", "page"]>>;
     draft: z.ZodOptional<z.ZodString>;
+    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -85,8 +201,66 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
-    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay", "page"]>>;
     draft: z.ZodOptional<z.ZodString>;
+    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
 }, z.ZodTypeAny, "passthrough">>, z.objectOutputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -114,8 +288,66 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
-    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay", "page"]>>;
     draft: z.ZodOptional<z.ZodString>;
+    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -143,8 +375,66 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
-    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay", "page"]>>;
     draft: z.ZodOptional<z.ZodString>;
+    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        title: z.ZodString;
+        sections: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+            id: z.ZodString;
+            level: z.ZodNumber;
+            heading: z.ZodString;
+            body: z.ZodString;
+        }, z.ZodTypeAny, "passthrough">>, "many">;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
 }, z.ZodTypeAny, "passthrough">>;
 export type Narrative = z.infer<typeof narrativeSchema>;
 export declare function narrativeText(narrative: Narrative): string;

@@ -145,4 +145,24 @@ describe('default storyline workbench', () => {
     expect(narrativeSchema.safeParse({ ...narrative, outputFormat: 'other' }).success).toBe(false)
   })
 
+  it('round trips page structure, retains prose and exports nested headings', async () => {
+    const f = await fixture(narrative), initial = await f.get()
+    const pages = [{ id: 'about-page', title: 'About', sections: [
+      { id: 'work', level: 2, heading: 'Current work', body: 'An authored paragraph.' },
+      { id: 'ai-section', level: 3, heading: 'AI infrastructure', body: 'Supporting detail.' },
+    ] }]
+    const value = { ...narrative, outputFormat: 'page', draft: 'Original prose stays available.', pages }
+    expect((await f.put(value, initial.revision)).status).toBe(200)
+    expect((await f.get()).narrative.pages).toEqual(pages)
+    expect((await f.get()).narrative.draft).toBe(value.draft)
+    expect(await readFile(join(f.root, 'narrative.md'), 'utf8')).toBe('# About\n\n## Current work\n\nAn authored paragraph.\n\n### AI infrastructure\n\nSupporting detail.\n')
+    expect(await readFile(join(f.root, 'narrative.txt'), 'utf8')).toContain('Supporting detail.')
+    const module = await fetch(f.workbench.url + 'page-editor.mjs')
+    expect(module.status).toBe(200); expect(await module.text()).toContain('createPageEditor')
+    const loaded = await f.get()
+    const invalid = structuredClone(value); invalid.pages[0].sections[0].level = 4
+    expect((await f.put(invalid, loaded.revision)).status).toBe(400)
+    expect((await f.get()).revision).toBe(loaded.revision)
+  })
+
 })

@@ -12,13 +12,36 @@ const beatSchema = z.object({
   description: z.string().max(4000), purpose: z.string().max(4000),
 }).passthrough()
 
+const sectionSchema = z.object({
+  id: z.string().min(1).max(100), level: z.number().int().min(2).max(4),
+  heading: z.string().max(500), body: z.string().max(100000),
+}).passthrough()
+const pagesSchema = z.array(z.object({
+  id: z.string().min(1).max(100), title: z.string().max(500),
+  sections: z.array(sectionSchema).max(100),
+}).passthrough()).max(20)
+
 export const narrativeSchema = z.object({
   schemaVersion: z.literal(1), campaign: z.string().min(1).max(200),
   title: z.string().max(500).refine(value => value.trim().length > 0, 'Enter a storyline title.'), savedAt: z.string().nullable().optional(),
   beats: z.array(beatSchema).max(50),
-  outputFormat: z.enum(['video', 'text', 'essay']).optional(),
+  outputFormat: z.enum(['video', 'text', 'essay', 'page']).optional(),
   draft: z.string().max(200000).optional(),
+  pages: pagesSchema.optional(),
 }).passthrough().superRefine((value, ctx) => {
+  const ids = new Set<string>()
+  for (const page of value.pages ?? []) {
+    if (ids.has(page.id)) ctx.addIssue({ code: 'custom', message: 'Every page and section needs a unique ID.' })
+    ids.add(page.id)
+    let previous = 1
+    for (const section of page.sections) {
+      if (ids.has(section.id)) ctx.addIssue({ code: 'custom', message: 'Every page and section needs a unique ID.' })
+      ids.add(section.id)
+      if (section.level > previous + 1) ctx.addIssue({ code: 'custom', message: 'Heading levels cannot skip a parent.' })
+      previous = section.level
+    }
+  }
+  if (value.outputFormat === 'page' && !value.pages) ctx.addIssue({ code: 'custom', message: 'Page output needs a page list.' })
   if (new Set(value.beats.map(beat => beat.id)).size !== value.beats.length) {
     ctx.addIssue({ code: 'custom', message: 'Every beat needs a unique ID.' })
   }
@@ -42,11 +65,13 @@ async function readNarrative(path: string): Promise<string | null> {
 }
 
 export function narrativeText(narrative: Narrative): string {
+  if (narrative.outputFormat === 'page') return (narrative.pages ?? []).map(page => [page.title, ...page.sections.map(section => [section.heading, section.body].filter(Boolean).join('\n\n'))].join('\n\n')).join('\n\n—\n\n') + '\n'
   const body = narrative.draft ?? narrative.beats.map(beat => [beat.message, beat.description].filter(Boolean).join('\n\n')).join('\n\n')
   return narrative.title + '\n\n' + body.trim() + '\n'
 }
 
 export function narrativeMarkdown(narrative: Narrative): string {
+  if (narrative.outputFormat === 'page') return (narrative.pages ?? []).map(page => ['# ' + page.title, ...page.sections.map(section => '#'.repeat(section.level) + ' ' + section.heading + '\n\n' + section.body)].join('\n\n')).join('\n\n') + '\n'
   if (narrative.outputFormat && narrative.outputFormat !== 'video') {
     const body = narrative.draft ?? narrative.beats.map(beat => [beat.message, beat.description].filter(Boolean).join('\n\n')).join('\n\n')
     return '# ' + narrative.title + '\n\n' + body.trim() + '\n'
@@ -92,11 +117,15 @@ export async function startStorylineWorkbench(directory: string, port = 0) {
   const server = createServer(async (req, res) => {
     try {
       if (req.headers.host !== new URL(origin).host) return reply(res, 403, { error: 'Unexpected host.' })
+      if (req.url === '/page-editor.mjs' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+        return res.end(await readFile(new URL('../../templates/page-editor.mjs', import.meta.url), 'utf8'))
+      }
       if (req.url === '/' && req.method === 'GET') {
         res.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
           'X-Content-Type-Options': 'nosniff',
-          'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+          'Content-Security-Policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         })
         return res.end(template)
       }

@@ -103,3 +103,10 @@ Video-production requests and FFmpeg rendering have no fixed tool/encoding deadl
 The storyline workbench also writes text and essays. Select **Text** or **Essay** in Output, then edit the full draft or explicitly build it from the ordered beats. Rebuilding a nonempty draft requires confirmation. Beat edits never silently replace authored prose.
 
 `narrative.json` remains authoritative. Optional `outputFormat` is `video`, `text` or `essay`; optional `draft` holds authored prose. Older files remain valid and open in video mode. Save writes Markdown plus plain text for text/essay output; Download output exports the current working draft without requiring a project save. Browser recovery retains the output choice and prose. The existing before/after comparison covers beat cards. No capture daemon, model, API key or video render is required.
+
+
+### Page editor
+
+The storyline workbench also supports `outputFormat: "page"` with optional `pages` data: `{id,title,sections:[{id,level,heading,body}]}`. A page title is H1; sections use H2–H4 in preorder without skipping parents. Page and section IDs must be unique. The limits are 20 pages and 100 sections per page within the existing 256 KiB save limit.
+
+The page editor keeps content in separate editable areas and carries descendants when a section moves. Sibling moves stay within the same parent. Nest/Unnest change the hierarchy explicitly. Page output saves the same authoritative JSON and exports the page structure to Markdown/plain text; it does not rewrite the independent essay or video beats. Markdown H1–H4 imports are explicit and confirmed. Browser recovery and stale-save protection include page data.

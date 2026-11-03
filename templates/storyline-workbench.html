@@ -78,6 +78,21 @@
     @media(max-width:900px){.topbar{flex-direction:column}.save-state{max-width:none;width:100%}.version-title{flex-wrap:wrap}}
   .writing-output{margin:20px 0}.writing-output textarea{min-height:380px;font-size:17px;line-height:1.65;margin:12px 0}.output-control{display:flex;align-items:center;gap:8px;font-size:14px}.output-control select{font:inherit;min-height:44px;padding:8px;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:10px}.button{min-height:44px}.writing-mode .summary{display:none}.writing-mode .field:has([data-field=time]){display:none}.writing-output .toolbar-group{flex-wrap:wrap}@media(max-width:650px){.icon-button{min-width:44px;min-height:44px}.topbar{padding:20px}.writing-output textarea{min-height:340px}}
   .button.small{min-height:44px}.drag-handle{width:44px;height:44px}#save-button{min-width:140px}.writing-mode .topbar{padding:0;border:0;background:transparent;gap:8px}.writing-mode .topbar h1{font-size:26px}.writing-mode .topbar .intro,.writing-mode .topbar .eyebrow,.writing-mode .save-detail{display:none}.writing-mode .topbar .field{margin-top:10px!important}.writing-mode .save-state{padding:0;border:0;background:transparent}.writing-mode .workspace-toolbar{padding:8px;gap:8px;margin:12px 0}.writing-mode .toolbar-group{display:contents}.more-actions{position:relative}.more-actions[hidden]{display:none}.more-actions summary,.outline-details>summary{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}.more-actions>div{position:absolute;right:0;top:100%;z-index:12;width:240px;display:grid;gap:8px;padding:10px;background:var(--raised);border:1px solid var(--line);border-radius:10px}.outline-details{margin-top:24px}.outline-details:not([open])>section{display:none}.outline-details>summary[hidden]{display:none}@media(max-width:650px){.drag-handle{display:none}.writing-mode .shell{padding-top:12px}.writing-mode .topbar h1{font-size:24px}.writing-mode .output-control select{max-width:130px}.beat-summary{grid-template-columns:minmax(0,1fr) auto}.beat-summary>.card-actions{grid-column:2}}
+
+    .page-editor[hidden],.outline-details[hidden]{display:none}
+    .page-editor{--page-border:var(--line);margin-top:20px}
+    .page-editor-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+    .page-editor button,.page-editor summary{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--ink);padding:8px 12px;font-size:14px;cursor:pointer}
+    .page-index{position:sticky;top:110px;min-width:0}.page-index summary{font-weight:650;margin-bottom:8px}.page-index nav{display:grid;gap:4px;margin-bottom:8px}.page-index button{text-align:left;width:100%;overflow-wrap:anywhere;line-height:1.4}.page-index [aria-current="page"]{border-color:var(--accent);background:var(--accent-soft)}
+    .section-index{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.section-index button{border:0;background:transparent;padding-left:calc(10px + var(--depth)*12px)}.section-index button span{font-size:11px;color:var(--muted);margin-right:6px}
+    .page-canvas{min-width:0}.page-editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.page-heading{margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid var(--line)}.page-heading label{display:block}.page-heading label>span{font-size:12px;color:var(--muted)}.page-heading textarea{font-size:26px;font-weight:700;margin:6px 0 10px}.page-heading>div{display:flex;gap:6px;flex-wrap:wrap}.page-sections{display:grid;gap:24px}.page-section{min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--raised);scroll-margin-top:120px}.section-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.heading-level{font-size:12px;color:var(--accent);font-weight:700}.section-heading{flex:1;min-width:140px}.section-heading textarea{font-size:21px;font-weight:650;border-color:transparent;background:transparent;padding:7px}.section-moves{display:flex;gap:4px}.section-moves button{padding:6px;width:44px}.section-body{display:grid;gap:6px;margin:12px 0}.section-body>span{font-size:12px;color:var(--muted)}.section-body textarea{min-height:112px;font-size:16px;line-height:1.6}.section-options>summary{display:inline-flex;align-items:center}.section-options:not([open])>div{display:none}.section-options>div{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}.page-danger{color:var(--danger)!important}.section-children{display:grid;gap:16px;margin-top:18px;padding-left:14px;border-left:2px solid var(--accent)}.section-children .page-section{padding:12px;background:var(--surface)}.page-section[data-level="3"]>.section-top textarea{font-size:18px}.page-section[data-level="4"]>.section-top textarea{font-size:16px}.page-sections+button{margin-top:20px}.page-empty{margin:16px 0}.page-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    @media(max-width:959px){.page-editor-layout{grid-template-columns:minmax(0,1fr);gap:16px}.page-index{position:static}.page-index:not([open])>:not(summary){display:none}.page-index summary{margin:0}.page-index[open] summary{margin-bottom:8px}}
+    @media(max-width:650px){.page-editor-actions{gap:6px}.page-editor-actions button{flex:1;font-size:13px}.page-section{padding:12px}.section-children{padding-left:8px;margin-top:14px}.section-children .page-section{padding:8px}.section-moves{margin-left:auto}.section-moves [draggable]{display:none}.section-heading{min-width:100px}.section-heading textarea{font-size:18px}.page-heading textarea{font-size:23px}.page-heading{margin-bottom:16px}.section-body textarea{min-height:130px}.page-editor .section-index button{font-size:14px}}
+
+    .section-heading textarea,.page-heading textarea{min-height:44px;resize:none;overflow:hidden;line-height:1.35}
+    .page-actions-menu{position:relative}.page-actions-menu summary{display:flex;align-items:center}.page-actions-menu:not([open])>div{display:none}.page-actions-menu>div{position:absolute;z-index:10;top:100%;right:0;display:grid;gap:8px;background:var(--raised);border:1px solid var(--line);padding:10px;border-radius:8px;width:240px}
+    .page-mode .topbar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.page-mode .topbar .field{font-size:0;margin-top:0!important;gap:0}.page-mode .topbar .field input{font-size:17px}.page-mode .page-editor{margin-top:14px}
+    @media(max-width:650px){.page-mode .workspace-toolbar{justify-content:flex-start;gap:6px}.page-mode #save-button{min-width:90px;padding:8px}.page-mode .output-control{font-size:0;gap:0}.page-mode .output-control select{font-size:14px;width:108px;max-width:108px}.page-mode .more-actions summary{padding:8px 10px}.page-mode .page-heading{margin-bottom:14px}.page-mode .page-editor-actions button{flex:initial}.page-mode .page-editor-actions{margin-bottom:12px}.page-heading>div button{font-size:13px}.page-mode .topbar .field input{padding:9px 10px}}
   </style>
 </head>
 <body>
@@ -104,10 +119,11 @@
       </div>
       <div class="toolbar-group">
         <button class="button ghost" type="button" id="reset-button" disabled>Reset working draft</button>
-        <label class="output-control" for="output-format">Output<select id="output-format" disabled><option value="video">Video storyline</option><option value="text">Text</option><option value="essay">Essay</option></select></label><button class="button ghost theme-control" type="button" id="theme-button" aria-label="Toggle light and dark theme">◐ Theme</button>
+        <label class="output-control" for="output-format">Output<select id="output-format" disabled><option value="video">Video storyline</option><option value="text">Text</option><option value="essay">Essay</option><option value="page">Page editor</option></select></label><button class="button ghost theme-control" type="button" id="theme-button" aria-label="Toggle light and dark theme">◐ Theme</button>
       </div>
     </nav>
 
+    <section id="page-output" class="page-editor" aria-label="Page and section editor" hidden></section>
     <section class="writing-output" id="writing-output" aria-labelledby="writing-title" hidden><h2 id="writing-title">Write the draft.</h2><p>Write directly, or build a first draft from the beats below. This does not call a model.</p><label class="field" for="draft-body">Full text<textarea id="draft-body" maxlength="200000" placeholder="Write the text you want to publish…"></textarea></label><div class="toolbar-group"><button class="button" type="button" id="build-text">Build from beats</button><button class="button" type="button" id="download-text">Download output</button></div><p>Save keeps the editable JSON plus Markdown and plain-text files. Beat edits do not automatically overwrite this draft.</p></section>
     <section class="summary" aria-label="Narrative status">
       <article class="summary-card"><p class="label">Working order</p><p class="summary-value" id="card-count">0 cards</p><p class="summary-note">Numbers update automatically.</p></article>
@@ -146,13 +162,15 @@
   </main>
   <div class="toast-region" id="toast-region" aria-live="assertive" aria-atomic="true"></div>
 
-  <script>
+  <script type="module">
+    import {createPageEditor, validPages, pagesFromText} from "/page-editor.mjs";
     (function(){
       "use strict";
 
       var STORAGE_KEY=null;
       var THEME_KEY="spectra-storyline-theme-v1";
       var fields=["role","time","message","description","purpose"];
+      var pages=[];
       var baseline=[];var outputFormat="video",draftText="",replaceTextPending=false;
       var state={draft:[],saved:[],savedAt:null,title:"",metadata:{},revision:null,loaded:false,saving:false,expanded:{},pendingRemove:null,dirty:false,dragId:null,resetPending:false,fileSaveAvailable:false};
 
@@ -166,6 +184,15 @@
       var moreActions=document.createElement("details"),moreSummary=document.createElement("summary"),moreMenu=document.createElement("div");moreActions.className="more-actions";moreActions.hidden=true;moreSummary.textContent="More actions";moreActions.append(moreSummary,moreMenu);document.querySelector(".workspace-toolbar").append(moreActions);
       var secondaryActions=["add-button","download-button","compare-button","reset-button","theme-button"].map(function(id){var button=document.getElementById(id),marker=document.createComment(id);button.before(marker);return{button:button,marker:marker};});
 
+      var pageEditor=createPageEditor(document.getElementById("page-output"),{
+        getPages:function(){return pages},
+        change:function(value){pages=value;setDirty(true)},
+        notify:function(message){toast(message,"warning")},
+        fromText:function(){return pagesFromText(draftText,state.title)},
+        download:function(text){downloadFile(text,"narrative-pages.md","text/markdown")}
+      });
+      function downloadFile(text,name,type){var url=URL.createObjectURL(new Blob([text],{type:type}));var a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+
       function clone(value){return JSON.parse(JSON.stringify(value))}
       function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(char){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]})}
       function indexOfCard(id){return state.draft.findIndex(function(card){return card.id===id})}
@@ -177,8 +204,8 @@
         document.getElementById("save-title").textContent=value?"Unsaved changes":state.loaded?(state.savedAt?"Saved to project files":"New storyline · Not saved"):"Could not load storyline";
         document.getElementById("save-detail").textContent=value?"Save to update narrative.json and narrative.md":state.savedAt?"Last saved "+formatTime(state.savedAt):"No project files written yet";
         saveButton.disabled=!value||state.saving||!state.loaded;
-        saveButton.textContent=state.saving?"Saving…":"Save narrative";
-        if(value&&STORAGE_KEY){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({cards:state.draft,title:state.title,revision:state.revision,outputFormat:outputFormat,draftText:draftText}))}catch(error){document.getElementById("save-detail").textContent="Unsaved draft in this tab only. Download a copy if saving fails."}}
+        saveButton.textContent=state.saving?"Saving…":outputFormat==="page"?"Save pages":"Save narrative";
+        if(value&&STORAGE_KEY){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({cards:state.draft,title:state.title,revision:state.revision,outputFormat:outputFormat,draftText:draftText,pages:pages}))}catch(error){document.getElementById("save-detail").textContent="Unsaved draft in this tab only. Download a copy if saving fails."}}
       }
       function toast(message,type){
         var region=document.getElementById("toast-region");
@@ -204,7 +231,7 @@
           var result=await response.json();
           if(!response.ok)throw new Error(result.error||"Could not load the storyline.");
           var narrative=result.narrative;
-          state.metadata=clone(narrative);state.title=narrative.title;outputFormat=narrative.outputFormat||"video";draftText=narrative.draft||"";document.getElementById("output-format").disabled=false;syncWriting();
+          state.metadata=clone(narrative);state.title=narrative.title;outputFormat=narrative.outputFormat||"video";draftText=narrative.draft||"";pages=clone(narrative.pages||[]);document.getElementById("output-format").disabled=false;syncWriting();
           state.saved=clone(narrative.beats);state.draft=clone(narrative.beats);baseline=clone(narrative.beats);
           state.savedAt=narrative.savedAt||null;state.revision=result.revision;state.loaded=true;
           STORAGE_KEY="spectra-storyline-draft-"+result.storageKey;
@@ -214,9 +241,9 @@
           setStorageMode(true);
           try{
             var stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
-            if(stored&&Array.isArray(stored.cards)&&stored.cards.length<=50&&typeof stored.title==="string"&&stored.cards.every(function(c){return c&&typeof c.id==="string"&&fields.every(function(f){return typeof c[f]==="string"})})){
+            if(stored&&Array.isArray(stored.cards)&&stored.cards.length<=50&&(stored.pages===undefined||validPages(stored.pages))&&typeof stored.title==="string"&&stored.cards.every(function(c){return c&&typeof c.id==="string"&&fields.every(function(f){return typeof c[f]==="string"})})){
               document.getElementById("recovery").hidden=false;
-              document.getElementById("restore-draft").onclick=function(){state.draft=clone(stored.cards);state.title=stored.title;outputFormat=stored.outputFormat||outputFormat;draftText=typeof stored.draftText==="string"?stored.draftText:draftText;syncWriting();document.getElementById("narrative-title").value=state.title;state.dirty=true;render();document.getElementById("recovery").hidden=true;toast("Browser draft restored. Review it before saving.","warning")};
+              document.getElementById("restore-draft").onclick=function(){state.draft=clone(stored.cards);state.title=stored.title;outputFormat=stored.outputFormat||outputFormat;draftText=typeof stored.draftText==="string"?stored.draftText:draftText;if(stored.pages!==undefined)pages=clone(stored.pages);syncWriting();document.getElementById("narrative-title").value=state.title;state.dirty=true;render();document.getElementById("recovery").hidden=true;toast("Browser draft restored. Review it before saving.","warning")};
               document.getElementById("discard-draft").onclick=function(){try{localStorage.removeItem(STORAGE_KEY)}catch(error){}document.getElementById("recovery").hidden=true;};
             }
             var theme=localStorage.getItem(THEME_KEY);if(theme==="light"||theme==="dark")document.documentElement.dataset.theme=theme;
@@ -234,6 +261,7 @@
           list.innerHTML=state.draft.map(function(card,index){return cardTemplate(card,index)}).join(""); // nosec: cardTemplate escapes every interpolated field through escapeHtml (line 185)
         }
         document.getElementById("card-count").textContent=state.draft.length+" "+(state.draft.length===1?"card":"cards");
+        if(outputFormat==="page")pageEditor.render();
         updateSavedDelta();
         setDirty(state.dirty);
       }
@@ -283,7 +311,7 @@
         var input=document.getElementById(id+"-message");if(input){input.focus();input.select()}
         toast("New card added at position "+state.draft.length+".","warning");
       }
-      function draftPayload(){return Object.assign({},state.metadata,{schemaVersion:1,title:state.title,beats:clone(state.draft),outputFormat:outputFormat,draft:draftText})}
+      function draftPayload(){return Object.assign({},state.metadata,{schemaVersion:1,title:state.title,beats:clone(state.draft),outputFormat:outputFormat,draft:draftText,pages:clone(pages)})}
       async function save(){
         if(state.saving||!state.loaded)return;
         if(!state.title.trim()){document.getElementById("narrative-title").focus();toast("Enter a storyline title before saving.","error");return;}
@@ -296,7 +324,7 @@
           if(!response.ok)throw new Error(result.error||"Project save failed. Your draft is kept.");
           state.saved=clone(result.narrative.beats);state.savedAt=result.narrative.savedAt;state.revision=result.revision;state.metadata=clone(result.narrative);
           // Edits made during the request remain unsaved; never clear newer work.
-          state.dirty=JSON.stringify(state.draft)!==JSON.stringify(payload.beats)||state.title!==payload.title||outputFormat!==payload.outputFormat||draftText!==payload.draft;
+          state.dirty=JSON.stringify(state.draft)!==JSON.stringify(payload.beats)||state.title!==payload.title||outputFormat!==payload.outputFormat||draftText!==payload.draft||JSON.stringify(pages)!==JSON.stringify(payload.pages);
           if(!state.dirty){state.title=result.narrative.title;document.getElementById("narrative-title").value=state.title;try{localStorage.removeItem(STORAGE_KEY)}catch(error){}}
           document.title=state.title+" · Spectra";setStorageMode(true);renderComparison();
           toast(result.warning||"Saved narrative.json and narrative.md.",result.warning?"warning":undefined);
@@ -314,7 +342,7 @@
           window.setTimeout(function(){if(state.resetPending){state.resetPending=false;resetButton.textContent="Reset working draft";resetButton.classList.remove("danger")}},5000);
           return;
         }
-        state.resetPending=false;state.draft=clone(state.saved);state.title=state.metadata.title;outputFormat=state.metadata.outputFormat||"video";draftText=state.metadata.draft||"";syncWriting();document.getElementById("narrative-title").value=state.title;state.expanded={};state.pendingRemove=null;state.dirty=false;
+        state.resetPending=false;state.draft=clone(state.saved);state.title=state.metadata.title;outputFormat=state.metadata.outputFormat||"video";draftText=state.metadata.draft||"";pages=clone(state.metadata.pages||[]);syncWriting();document.getElementById("narrative-title").value=state.title;state.expanded={};state.pendingRemove=null;state.dirty=false;
         try{localStorage.removeItem(STORAGE_KEY)}catch(error){}
         resetButton.textContent="Reset working draft";resetButton.classList.remove("danger");render();
         toast("Working draft reset to the last saved version.","warning");
@@ -399,11 +427,12 @@
 
       function syncWriting(){
         replaceTextPending=false;document.getElementById("build-text").textContent="Build from beats";
-        document.body.classList.toggle("writing-mode",outputFormat!=="video");
-        var writing=outputFormat!=="video";moreActions.hidden=!writing;outlineDetails.open=!writing;outlineSummary.hidden=!writing;
-        document.querySelector(".topbar h1").textContent=writing?(outputFormat==="essay"?"Write the essay.":"Write the text."):"Build the story you want to tell.";
+        document.body.classList.toggle("writing-mode",outputFormat!=="video");document.body.classList.toggle("page-mode",outputFormat==="page");moreSummary.textContent=outputFormat==="page"?"More":"More actions";
+        var writing=outputFormat!=="video";moreActions.hidden=!writing;outlineDetails.hidden=outputFormat==="page";outlineDetails.open=!writing;outlineSummary.hidden=!writing;
+        document.querySelector(".topbar h1").textContent=outputFormat==="page"?"Edit the page.":writing?(outputFormat==="essay"?"Write the essay.":"Write the text."):"Build the story you want to tell.";
         secondaryActions.forEach(function(action){if(writing)moreMenu.append(action.button);else action.marker.after(action.button);});
-        document.getElementById("writing-output").hidden=outputFormat==="video";
+        document.getElementById("writing-output").hidden=outputFormat==="video"||outputFormat==="page";
+        document.getElementById("page-output").hidden=outputFormat!=="page";if(outputFormat==="page")pageEditor.render();
         document.getElementById("output-format").value=outputFormat;
         document.getElementById("draft-body").value=draftText;
         document.getElementById("download-text").textContent=outputFormat==="essay"?"Download Markdown":"Download text";

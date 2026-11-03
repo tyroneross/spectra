@@ -37,7 +37,7 @@ describe('shared Claude/Codex storyline launch contract', () => {
     }))[0]
     const paths = packed.files.map((file: { path: string }) => file.path)
     expect(paths).toEqual(expect.arrayContaining([
-      'templates/storyline-workbench.html', 'dist/storyline/workbench.js',
+      'templates/storyline-workbench.html', 'templates/page-editor.mjs', 'dist/storyline/workbench.js',
       'skills/story-builder/SKILL.md', 'commands/spectra.md',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'plugin.json',
     ]))

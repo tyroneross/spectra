@@ -28,6 +28,12 @@ The same workbench supports **Video storyline**, **Text**, and **Essay** outputs
 
 In the UI, write directly or explicitly build from the ordered beats. Replacing a nonempty writing draft requires confirmation. Save retains `narrative.json` and writes Markdown/plain-text outputs; Download output exports the current working copy. Browser recovery includes prose and output choice. Beat changes never silently rewrite authored prose. No capture or video render is needed.
 
+## Pages and heading hierarchy
+
+Choose **Page editor** to work with pages, H2 sections and H3/H4 subsections. Each heading has its own content field. Reorder sibling sections by grip or arrows; the whole subtree moves together. Nest and Unnest explicitly change the parent. The page outline and heading styles show the same hierarchy. Page titles are H1.
+
+Optional `pages` retains ordered `{id,title,sections:[{id,level,heading,body}]}` objects in the narrative JSON. IDs are unique across pages and sections; headings cannot skip a parent. Page output exports that structure as Markdown and plain text. The original `draft` and video `beats` remain independent. Use writing draft explicitly replaces page structure after confirmation; plain prose becomes one section rather than guessing headings. Undo, reset, browser recovery and download include the page layout.
+
 ## Production workflow
 
 1. State audience, learning goal, one governing message, facts and evidence. Define each scene's purpose, claim boundary, entry state, exit state, duration and source. Keep real product facts distinct from illustrative film choices. Use `product-marketing` for marketing strategy and `video-design` for pacing/design; educational structure follows the learning goal.
