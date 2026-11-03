@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00FA4856A3BCD8ABCA4F48A1 /* ClaudeRallyDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B68622E38826E4CF9D8F6C8 /* ClaudeRallyDraft.swift */; };
 		0F24C2D79F60C06BFFC431E3 /* CDPConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FF93D92C214EBCC9ED495C /* CDPConnection.swift */; };
 		1089166E83483F21AB2DCDA5 /* SpectraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2425CB59BFE4F70929658B44 /* SpectraApp.swift */; };
 		1E2AF5D394F9B219350F6CA4 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0711213F0E7CCE3D3BBD840 /* DesignTokens.swift */; };
@@ -48,6 +49,7 @@
 		E1B3AB897F569C41885039DF /* StudioPreviewHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52987BD7CDD67BCE300CDE0 /* StudioPreviewHarness.swift */; };
 		E88546FFC026F1B8C9E345C7 /* StudioProductionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46468B193FEDE0CAA671FDA7 /* StudioProductionModelTests.swift */; };
 		E8AAB5B462A72C044170EF66 /* StudioDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3319BC18082AD8FA1A9EEA /* StudioDraft.swift */; };
+		EE10ECD6607D28413EC84C95 /* ClaudeRallyDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6506FEB8E7BF194C90B5F7 /* ClaudeRallyDraftTests.swift */; };
 		EEE7F9F28824B988B1C51C33 /* PromptBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983A8EB159C9F5A28C3925EE /* PromptBuilderTests.swift */; };
 		F1FBEA28656D2D2B95E7CE98 /* CDPSmokeMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5937A470BEB0EC098EB7C7 /* CDPSmokeMain.swift */; };
 		F2880D84E655B28F6FAECD89 /* BundleHelperPathsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FF12E4C7C2123EA5C70D3FB /* BundleHelperPathsTests.swift */; };
@@ -83,6 +85,7 @@
 		4219A852BDE452C2F4E7A616 /* KeychainStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStoreTests.swift; sourceTree = "<group>"; };
 		46468B193FEDE0CAA671FDA7 /* StudioProductionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioProductionModelTests.swift; sourceTree = "<group>"; };
 		4B3319BC18082AD8FA1A9EEA /* StudioDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioDraft.swift; sourceTree = "<group>"; };
+		4B68622E38826E4CF9D8F6C8 /* ClaudeRallyDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeRallyDraft.swift; sourceTree = "<group>"; };
 		5AC73EDE1BBDFEB725B3F8D6 /* ScreenshotHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotHarness.swift; sourceTree = "<group>"; };
 		5C8E2BC2D1A3C879E43E0C46 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		639EFA773C7D41CE767F0667 /* AnthropicClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicClient.swift; sourceTree = "<group>"; };
@@ -111,6 +114,7 @@
 		D0F72D95A74F8B8344E3CD68 /* RecentsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentsStoreTests.swift; sourceTree = "<group>"; };
 		D63FB05F9C7DAA1BCE560257 /* Spectra.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Spectra.entitlements; sourceTree = "<group>"; };
 		DEFE6B6426F27011EFA5547F /* DaemonModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaemonModels.swift; sourceTree = "<group>"; };
+		DF6506FEB8E7BF194C90B5F7 /* ClaudeRallyDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeRallyDraftTests.swift; sourceTree = "<group>"; };
 		E02DFD05DF509636B3E8609C /* CDPDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CDPDriver.swift; sourceTree = "<group>"; };
 		E676507AFB6879D8C4DA7952 /* StudioDraftComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioDraftComposer.swift; sourceTree = "<group>"; };
 		E9088A898BD9D84C5BC5ED2B /* CDPDomains.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CDPDomains.swift; sourceTree = "<group>"; };
@@ -125,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				639EFA773C7D41CE767F0667 /* AnthropicClient.swift */,
+				4B68622E38826E4CF9D8F6C8 /* ClaudeRallyDraft.swift */,
 				F24624C78F171B0810CE37A7 /* DraftProcess.swift */,
 				38180C6E07F8B0E6A3E33F0B /* PromptBuilder.swift */,
 				4B3319BC18082AD8FA1A9EEA /* StudioDraft.swift */,
@@ -229,6 +234,7 @@
 				6FF12E4C7C2123EA5C70D3FB /* BundleHelperPathsTests.swift */,
 				BB96EDD418F6625B4939AA8E /* CampaignWorkspaceTests.swift */,
 				6CAB2A5D805DCEA4C452478D /* CDPPortTests.swift */,
+				DF6506FEB8E7BF194C90B5F7 /* ClaudeRallyDraftTests.swift */,
 				8E6B4E0B8EEDAD0CDE6A544E /* DaemonClientTests.swift */,
 				4219A852BDE452C2F4E7A616 /* KeychainStoreTests.swift */,
 				C306B0717CC3D368FE8879C7 /* LaunchAgentManagerTests.swift */,
@@ -394,6 +400,7 @@
 				F1FBEA28656D2D2B95E7CE98 /* CDPSmokeMain.swift in Sources */,
 				85571287B16271985F01BE35 /* CampaignStudioView.swift in Sources */,
 				C9ED55CCF265FEE942F41065 /* CampaignWorkspace.swift in Sources */,
+				00FA4856A3BCD8ABCA4F48A1 /* ClaudeRallyDraft.swift in Sources */,
 				DB15594D13C0ABD771F4535A /* Copy.swift in Sources */,
 				46AC00560A61E021AC719E21 /* DaemonClient.swift in Sources */,
 				F57925FC146AC34DDB4A3C55 /* DaemonModels.swift in Sources */,
@@ -429,6 +436,7 @@
 				F2880D84E655B28F6FAECD89 /* BundleHelperPathsTests.swift in Sources */,
 				2BD3AC8DA9C91D5BD798F1D5 /* CDPPortTests.swift in Sources */,
 				B8B0C941644C538F754F188A /* CampaignWorkspaceTests.swift in Sources */,
+				EE10ECD6607D28413EC84C95 /* ClaudeRallyDraftTests.swift in Sources */,
 				3E09B6EB3A6AFECDEA669096 /* DaemonClientTests.swift in Sources */,
 				4CE53F9BEC001C341035E0BA /* KeychainStoreTests.swift in Sources */,
 				44A4BBCC352D0A3430F35ABA /* LaunchAgentManagerTests.swift in Sources */,

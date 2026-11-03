@@ -45,7 +45,7 @@ import CryptoKit
         _scriptedCapture = State(initialValue: preview && previewAgentCapture)
     }
     private var dirty: Bool { workspace.brief != savedBrief || narrative != savedNarrative || drafts != savedDrafts }
-    private var busy: Bool { recorder.activeSessionId != nil || recorder.recordingTransition || production.isBusy || production.renderInProgress || pendingImportPath != nil || ai.isRunning }
+    private var busy: Bool { recorder.activeSessionId != nil || recorder.recordingTransition || production.isBusy || production.renderInProgress || pendingImportPath != nil || ai.isRunning || ai.hasClaudeActivity }
     private var feature: String { workspace.selected?.id ?? "" }
     private var accent: Color { SpectraAccent.primary(for: colorScheme) }
 
@@ -100,7 +100,7 @@ import CryptoKit
                     .help("Show campaign details")
             }
         }
-        .background(StudioWindowGuard(dirty: dirty || !ai.response.isEmpty || ai.isRunning))
+        .background(StudioWindowGuard(dirty: dirty || !ai.response.isEmpty || ai.isRunning, blocked: ai.hasClaudeActivity))
         .navigationTitle("Spectra Campaign Studio")
         .sheet(isPresented: $showAI) {
             StudioDraftComposer(model: ai, brief: workspace.brief, document: draftDocument, apply: applyDraft)
@@ -117,6 +117,11 @@ import CryptoKit
         .onChange(of: dirty) { _, value in if value { notice = nil } }
         .task {
             guard !preview else { return }
+            #if DEBUG
+            // The hidden normal scene must not restore owner files while the
+            // isolated preview/test window is being created.
+            if ProcessInfo.processInfo.environment["SPECTRA_STUDIO_PREVIEW"] == "1" { return }
+            #endif
             if workspace.projectURL == nil && !lastProjectPath.isEmpty {
                 perform { try workspace.openProject(URL(fileURLWithPath: lastProjectPath)); loadSelection() }
             }
@@ -435,6 +440,12 @@ import CryptoKit
     private func perform(_ action: () throws -> Void) { do { try action(); error = nil } catch { notice = nil; self.error = error.localizedDescription } }
     private func guarded(_ action: @escaping () -> Void) { if dirty || !ai.response.isEmpty { pendingAction = action; showDiscard = true } else { action() } }
     private func openDraftComposer() {
+        ai.projectDirectory = workspace.projectURL
+        #if DEBUG
+        if preview, let project = ProcessInfo.processInfo.environment["SPECTRA_STUDIO_RALLY_PROJECT"] {
+            ai.projectDirectory = URL(fileURLWithPath: project).standardizedFileURL
+        }
+        #endif
         if ai.response.isEmpty {
             switch stage {
             case .strategy: ai.kind = .brief
