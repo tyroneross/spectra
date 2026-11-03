@@ -746,3 +746,7 @@ Install the package from this package root using your current Codex plugin insta
 Combine real app captures with generated HTML motion scenes or imported renders, using one frame clock for narration, captions and sound. Claude, Codex and other agents use the same async `spectra_demo` compose/status actions or `spectra demo` CLI. Existing app capture, polish styles, spotlight, zoom and voice/audio workflows remain available. See [story studio](docs/story-studio.md), [story-builder skill](skills/story-builder/SKILL.md) and [runnable example](examples/hybrid-story/render.mjs).
 
 Show or edit a storyline with `spectra storyline .spectra/campaigns/<campaign>`, then open the printed local URL. The default [Storyline Workbench](templates/storyline-workbench.html) provides draggable beats, expandable details, and before/after comparison, saving campaign content to `narrative.json` and `narrative.md`. It starts new campaigns empty and keeps capture instructions optional before production. See [the editing workflow](docs/story-studio.md#show-and-edit-a-storyline).
+
+### Storylines for text and essays
+
+`Spectra storyline <campaign-directory>` opens the same editor for video outlines, plain text and essays. Select the output, edit the draft or its beat sequence, and save/export locally. See [the writing workflow](docs/story-studio.md#text-and-essay-output) and [packaging options](docs/storyline-packaging-options.md). A standalone package is a proposal; the shared editor currently ships with Spectra.

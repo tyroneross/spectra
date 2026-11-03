@@ -1,12 +1,12 @@
 ---
 name: story-builder
-description: Show, draft, edit, or reorder a video storyline in Spectra's default Storyline Workbench, or build a video from captured footage, authored motion scenes, and imported renders. Use for narrative beat lists, educational explainers, generated videos, or hybrid product stories. Claude and Codex use the same editor CLI and composition CLI/MCP.
+description: Show, draft, edit, or reorder a storyline for video, text, or essays in Spectra's default Storyline Workbench, or build a video from captured footage, authored motion scenes, and imported renders. Use for narrative beat lists, educational explainers, generated videos, or hybrid product stories. Claude and Codex use the same editor CLI and composition CLI/MCP.
 user-invocable: false
 ---
 
 # Story builder
 
-Create the editable story and its sources, render it, then inspect the encoded result. Spectra keeps its real-app capture, voiceover, design presets, zoom, spotlight and audio tools. The composer adds a common clock and flexible generated scenes. No fixed scene template or external animation dependency is required.
+Create and edit the storyline and its sources. Text and essays end with writing exports; render and inspect encoded media only when a video is requested. Spectra keeps its real-app capture, voiceover, design presets, zoom, spotlight and audio tools. The composer adds a common clock and flexible generated scenes. No fixed scene template or external animation dependency is required.
 
 ## Default storyline presentation and editing
 
@@ -21,6 +21,12 @@ The canonical presentation template is `templates/storyline-workbench.html`. It 
 Read `<campaign-directory>/narrative.json` before starting when it exists. Preserve its campaign-specific text and additional metadata. New campaigns open empty; never seed another product's story. The narrative contract is `{schemaVersion:1,campaign,title,savedAt,beats:[{id,role,time,message,description,purpose}]}`. Each ID is unique and each saved beat needs a key message. Saving writes authoritative `narrative.json` and a derived `narrative.md`; browser recovery is explicitly separate from project saves. A conflicting external edit keeps the working draft for download and comparison.
 
 After storyline review, offer capture instructions as an optional pre-production step. The user may skip them. Narrative beats describe the story; capture instructions describe actions in the app. The editor does not start recording or rendering. Translate the reviewed narrative into the executable `story.json` contract below; `narrative.json` is not a compose input.
+
+## Text and essay workflows
+
+The same workbench supports **Video storyline**, **Text**, and **Essay** outputs. For writing, set `outputFormat` to `text` or `essay` and put the authored prose in `draft`; preserve the existing beats as its editable outline. The output and draft fields are optional so older narrative files still open.
+
+In the UI, write directly or explicitly build from the ordered beats. Replacing a nonempty writing draft requires confirmation. Save retains `narrative.json` and writes Markdown/plain-text outputs; Download output exports the current working copy. Browser recovery includes prose and output choice. Beat changes never silently rewrite authored prose. No capture or video render is needed.
 
 ## Production workflow
 

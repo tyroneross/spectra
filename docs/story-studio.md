@@ -97,3 +97,9 @@ Completed outputs: `master.mp4` (H.264/AAC), `story.json`, `captions.srt`, `mani
 Inspect encoded reviews and sound before sharing, repair the largest defects, and render a new version. Run `spectra scan-frames <master.mp4>` on captured content and resolve privacy findings. The manifest starts at `needs-review` with privacy scanning `not-run`: render completion proves media generation, not privacy approval, factual correctness or viewer comprehension.
 
 Video-production requests and FFmpeg rendering have no fixed tool/encoding deadline (timeout `0`). Script/capture duration controls media length; explicit cancellation and process failures still stop work. MCP idle cleanup pauses while a forwarded request is active. Short control calls and individual browser health/seek operations retain their separate failure detection. A host can impose its own MCP deadline; async compose/status keeps long renders independent of that caller limit.
+
+## Text and essay output
+
+The storyline workbench also writes text and essays. Select **Text** or **Essay** in Output, then edit the full draft or explicitly build it from the ordered beats. Rebuilding a nonempty draft requires confirmation. Beat edits never silently replace authored prose.
+
+`narrative.json` remains authoritative. Optional `outputFormat` is `video`, `text` or `essay`; optional `draft` holds authored prose. Older files remain valid and open in video mode. Save writes Markdown plus plain text for text/essay output; Download output exports the current working draft without requiring a project save. Browser recovery retains the output choice and prose. The existing before/after comparison covers beat cards. No capture daemon, model, API key or video render is required.

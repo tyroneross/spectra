@@ -16,6 +16,8 @@ export const narrativeSchema = z.object({
   schemaVersion: z.literal(1), campaign: z.string().min(1).max(200),
   title: z.string().max(500).refine(value => value.trim().length > 0, 'Enter a storyline title.'), savedAt: z.string().nullable().optional(),
   beats: z.array(beatSchema).max(50),
+  outputFormat: z.enum(['video', 'text', 'essay']).optional(),
+  draft: z.string().max(200000).optional(),
 }).passthrough().superRefine((value, ctx) => {
   if (new Set(value.beats.map(beat => beat.id)).size !== value.beats.length) {
     ctx.addIssue({ code: 'custom', message: 'Every beat needs a unique ID.' })
@@ -39,7 +41,16 @@ async function readNarrative(path: string): Promise<string | null> {
   }
 }
 
+export function narrativeText(narrative: Narrative): string {
+  const body = narrative.draft ?? narrative.beats.map(beat => [beat.message, beat.description].filter(Boolean).join('\n\n')).join('\n\n')
+  return narrative.title + '\n\n' + body.trim() + '\n'
+}
+
 export function narrativeMarkdown(narrative: Narrative): string {
+  if (narrative.outputFormat && narrative.outputFormat !== 'video') {
+    const body = narrative.draft ?? narrative.beats.map(beat => [beat.message, beat.description].filter(Boolean).join('\n\n')).join('\n\n')
+    return '# ' + narrative.title + '\n\n' + body.trim() + '\n'
+  }
   const lines = [`# ${narrative.title}`, '', '`narrative.json` is the source of truth.', '']
   narrative.beats.forEach((beat, index) => {
     lines.push(`${index + 1}. **${beat.role || 'Beat'} — ${beat.message}**${beat.time ? ` (${beat.time})` : ''}`,
@@ -128,8 +139,11 @@ export async function startStorylineWorkbench(directory: string, port = 0) {
             const contents = JSON.stringify(narrative, null, 2) + '\n'
             await atomicWrite(jsonPath, contents)
             let warning: string | undefined
-            try { await atomicWrite(join(root, 'narrative.md'), narrativeMarkdown(narrative)) }
-            catch { warning = 'Narrative JSON saved; Markdown could not be refreshed.' }
+            try {
+              await atomicWrite(join(root, 'narrative.md'), narrativeMarkdown(narrative))
+              if (narrative.outputFormat && narrative.outputFormat !== 'video') await atomicWrite(join(root, 'narrative.txt'), narrativeText(narrative))
+            }
+            catch { warning = narrative.outputFormat && narrative.outputFormat !== 'video' ? 'Narrative JSON saved; a text export could not be refreshed.' : 'Narrative JSON saved; Markdown could not be refreshed.' }
             result = { narrative, revision: digest(contents), warning }
           }
         } finally {

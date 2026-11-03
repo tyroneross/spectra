@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { get as httpGet } from 'node:http'
-import { narrativeSchema, startStorylineWorkbench } from '../../src/storyline/workbench.js'
+import { narrativeSchema, narrativeMarkdown, narrativeText, startStorylineWorkbench } from '../../src/storyline/workbench.js'
 
 const directories: string[] = []
 const servers: Awaited<ReturnType<typeof startStorylineWorkbench>>[] = []
@@ -129,4 +129,20 @@ describe('default storyline workbench', () => {
     await symlink(join(root, 'other.json'), join(root, 'narrative.json'))
     await expect(startStorylineWorkbench(root)).rejects.toThrow()
   })
+  it('saves essays as editable JSON, Markdown and plain text without video labels', async () => {
+    const f = await fixture(narrative), initial = await f.get()
+    const essay = { ...narrative, outputFormat: 'essay', draft: 'An opening paragraph.\n\nA complete second paragraph.' }
+    const response = await f.put(essay, initial.revision)
+    expect(response.status).toBe(200)
+    expect((await f.get()).narrative.draft).toBe(essay.draft)
+    expect(await readFile(join(f.root, 'narrative.md'), 'utf8')).toBe('# ' + narrative.title + '\n\n' + essay.draft + '\n')
+    expect(await readFile(join(f.root, 'narrative.txt'), 'utf8')).toBe(narrative.title + '\n\n' + essay.draft + '\n')
+  })
+  it('keeps video output compatible and treats an intentionally empty writing draft as empty', () => {
+    expect(narrativeMarkdown(narrative)).toContain('Viewer sees:')
+    expect(narrativeMarkdown({ ...narrative, outputFormat: 'text', draft: '' })).not.toContain('Viewer sees:')
+    expect(narrativeText({ ...narrative, outputFormat: 'text', draft: '' })).toBe(narrative.title + '\n\n\n')
+    expect(narrativeSchema.safeParse({ ...narrative, outputFormat: 'other' }).success).toBe(false)
+  })
+
 })

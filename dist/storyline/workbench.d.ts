@@ -27,6 +27,8 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    draft: z.ZodOptional<z.ZodString>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -54,6 +56,8 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    draft: z.ZodOptional<z.ZodString>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -81,6 +85,8 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    draft: z.ZodOptional<z.ZodString>;
 }, z.ZodTypeAny, "passthrough">>, z.objectOutputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -108,6 +114,8 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    draft: z.ZodOptional<z.ZodString>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     schemaVersion: z.ZodLiteral<1>;
     campaign: z.ZodString;
@@ -135,8 +143,11 @@ export declare const narrativeSchema: z.ZodEffects<z.ZodObject<{
         description: z.ZodString;
         purpose: z.ZodString;
     }, z.ZodTypeAny, "passthrough">>, "many">;
+    outputFormat: z.ZodOptional<z.ZodEnum<["video", "text", "essay"]>>;
+    draft: z.ZodOptional<z.ZodString>;
 }, z.ZodTypeAny, "passthrough">>;
 export type Narrative = z.infer<typeof narrativeSchema>;
+export declare function narrativeText(narrative: Narrative): string;
 export declare function narrativeMarkdown(narrative: Narrative): string;
 /** A campaign-scoped browser editor. Never starts the capture daemon or renders video. */
 export declare function startStorylineWorkbench(directory: string, port?: number): Promise<{
