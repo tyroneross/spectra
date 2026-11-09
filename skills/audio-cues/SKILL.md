@@ -38,7 +38,8 @@ filter graph:
 
 ## Asset paths
 
-The catalogue is `assets/audio/` — `beds/` (4 music beds), `sfx/` (6 per-beat
+The catalogue is `assets/audio/` — `beds/` (4 music beds), `tracks/` (8 arranged 60-120s tracks, low/full
+energy per genre), `sfx/` (6 per-beat
 cues), `alerts/` (app tones, **not** render inputs), and `manifest.json` (tagged
 index). Resolve it as `${CLAUDE_PLUGIN_ROOT}/assets/audio` when Spectra is
 installed as a plugin, or repo-relative when working in the Spectra repo. **Always

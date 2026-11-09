@@ -4,9 +4,10 @@
   "roles": {
     "bed": "background music under videos (polish-script `music`)",
     "sfx-cue": "per-beat sound cue (polish-script beat `sound`)",
-    "alert": "short app/UI event tone (e.g. Easy Terminal status events)"
+    "alert": "short app/UI event tone (e.g. Easy Terminal status events)",
+    "track": "arranged 60-120s music track, intro > build > main > outro, low/full energy (polish-script `music`)"
   },
-  "assetCount": 18,
+  "assetCount": 26,
   "assets": [
     {
       "id": "bed-warm-chill",
@@ -205,6 +206,567 @@
       "source": "synth",
       "use": "dismiss / close",
       "licensing": "original synthesis"
+    },
+    {
+      "id": "track-warm-chill-low",
+      "file": "tracks/track-warm-chill-low.m4a",
+      "role": "track",
+      "tag": "chill",
+      "energy": "low",
+      "durationSec": 96.0,
+      "bpm": 100,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 9.6,
+          "stems": [
+            "synth"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 9.6,
+          "endSec": 28.8,
+          "stems": [
+            "bass",
+            "synth"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 28.8,
+          "endSec": 57.6,
+          "stems": [
+            "bass",
+            "synth"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 57.6,
+          "endSec": 67.2,
+          "stems": [
+            "synth"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 67.2,
+          "endSec": 86.4,
+          "stems": [
+            "bass",
+            "synth"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 86.4,
+          "endSec": 96.0,
+          "stems": [
+            "synth"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Kyoto Night (synth+guitar+bass) + Pastel Colors Beat 01",
+      "use": "calm explainers, intros and outros, low-energy long sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-warm-chill-full",
+      "file": "tracks/track-warm-chill-full.m4a",
+      "role": "track",
+      "tag": "chill",
+      "energy": "full",
+      "durationSec": 96.0,
+      "bpm": 100,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 9.6,
+          "stems": [
+            "synth"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 9.6,
+          "endSec": 28.8,
+          "stems": [
+            "bass",
+            "guitar",
+            "synth"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 28.8,
+          "endSec": 57.6,
+          "stems": [
+            "bass",
+            "drums",
+            "guitar",
+            "synth"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 57.6,
+          "endSec": 67.2,
+          "stems": [
+            "guitar",
+            "synth"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 67.2,
+          "endSec": 86.4,
+          "stems": [
+            "bass",
+            "drums",
+            "guitar",
+            "synth"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 86.4,
+          "endSec": 96.0,
+          "stems": [
+            "guitar",
+            "synth"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Kyoto Night (synth+guitar+bass) + Pastel Colors Beat 01",
+      "use": "calm explainers, intros and outros, low-energy long sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-driving-electro-low",
+      "file": "tracks/track-driving-electro-low.m4a",
+      "role": "track",
+      "tag": "electro",
+      "energy": "low",
+      "durationSec": 97.5,
+      "bpm": 128,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 7.5,
+          "stems": [
+            "bass"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 7.5,
+          "endSec": 22.5,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 22.5,
+          "endSec": 37.5,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 37.5,
+          "endSec": 60.0,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 60.0,
+          "endSec": 67.5,
+          "stems": [
+            "bass"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 67.5,
+          "endSec": 90.0,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 90.0,
+          "endSec": 97.5,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Jump Up (beat+bass) + Tribal Hat Topper (02 Electro House, 3.75s)",
+      "use": "feature demos, momentum sequences, high-energy sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-driving-electro-full",
+      "file": "tracks/track-driving-electro-full.m4a",
+      "role": "track",
+      "tag": "electro",
+      "energy": "full",
+      "durationSec": 97.5,
+      "bpm": 128,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 7.5,
+          "stems": [
+            "bass"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 7.5,
+          "endSec": 22.5,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 22.5,
+          "endSec": 37.5,
+          "stems": [
+            "bass",
+            "beat",
+            "topper"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 37.5,
+          "endSec": 60.0,
+          "stems": [
+            "bass",
+            "beat",
+            "topper"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 60.0,
+          "endSec": 67.5,
+          "stems": [
+            "bass"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 67.5,
+          "endSec": 90.0,
+          "stems": [
+            "bass",
+            "beat",
+            "topper"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 90.0,
+          "endSec": 97.5,
+          "stems": [
+            "bass",
+            "beat"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Jump Up (beat+bass) + Tribal Hat Topper (02 Electro House, 3.75s)",
+      "use": "feature demos, momentum sequences, high-energy sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-hiphop-rnb-low",
+      "file": "tracks/track-hiphop-rnb-low.m4a",
+      "role": "track",
+      "tag": "hiphop-rnb",
+      "energy": "low",
+      "durationSec": 96.0,
+      "bpm": 90,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 10.667,
+          "stems": [
+            "piano"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 10.667,
+          "endSec": 32.0,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 32.0,
+          "endSec": 53.333,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 53.333,
+          "endSec": 64.0,
+          "stems": [
+            "piano"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 64.0,
+          "endSec": 85.333,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 85.333,
+          "endSec": 96.0,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Skyline (piano+bass+beat)",
+      "use": "hip-hop / R&B segments, relaxed rhythmic sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-hiphop-rnb-full",
+      "file": "tracks/track-hiphop-rnb-full.m4a",
+      "role": "track",
+      "tag": "hiphop-rnb",
+      "energy": "full",
+      "durationSec": 96.0,
+      "bpm": 90,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 10.667,
+          "stems": [
+            "piano"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 10.667,
+          "endSec": 32.0,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 32.0,
+          "endSec": 53.333,
+          "stems": [
+            "bass",
+            "beat",
+            "piano"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 53.333,
+          "endSec": 64.0,
+          "stems": [
+            "piano"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 64.0,
+          "endSec": 85.333,
+          "stems": [
+            "bass",
+            "beat",
+            "piano"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 85.333,
+          "endSec": 96.0,
+          "stems": [
+            "bass",
+            "piano"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Skyline (piano+bass+beat)",
+      "use": "hip-hop / R&B segments, relaxed rhythmic sessions",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-funk-low",
+      "file": "tracks/track-funk-low.m4a",
+      "role": "track",
+      "tag": "funk",
+      "energy": "low",
+      "durationSec": 96.0,
+      "bpm": 120,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 8.0,
+          "stems": [
+            "guitar"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 8.0,
+          "endSec": 24.0,
+          "stems": [
+            "bass",
+            "guitar"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 24.0,
+          "endSec": 48.0,
+          "stems": [
+            "bass",
+            "guitar"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 48.0,
+          "endSec": 56.0,
+          "stems": [
+            "guitar"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 56.0,
+          "endSec": 80.0,
+          "stems": [
+            "bass",
+            "guitar"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 80.0,
+          "endSec": 96.0,
+          "stems": [
+            "guitar"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Rolling Disco (guitar+electric piano+bass) + Throwback Funk Beat 01",
+      "use": "upbeat product tours, playful sequences",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
+    },
+    {
+      "id": "track-funk-full",
+      "file": "tracks/track-funk-full.m4a",
+      "role": "track",
+      "tag": "funk",
+      "energy": "full",
+      "durationSec": 96.0,
+      "bpm": 120,
+      "sections": [
+        {
+          "name": "intro",
+          "startSec": 0.0,
+          "endSec": 8.0,
+          "stems": [
+            "guitar"
+          ]
+        },
+        {
+          "name": "build",
+          "startSec": 8.0,
+          "endSec": 24.0,
+          "stems": [
+            "bass",
+            "epiano",
+            "guitar"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 24.0,
+          "endSec": 48.0,
+          "stems": [
+            "bass",
+            "drums",
+            "epiano",
+            "guitar"
+          ]
+        },
+        {
+          "name": "breakdown",
+          "startSec": 48.0,
+          "endSec": 56.0,
+          "stems": [
+            "epiano",
+            "guitar"
+          ]
+        },
+        {
+          "name": "main",
+          "startSec": 56.0,
+          "endSec": 80.0,
+          "stems": [
+            "bass",
+            "drums",
+            "epiano",
+            "guitar"
+          ]
+        },
+        {
+          "name": "outro",
+          "startSec": 80.0,
+          "endSec": 96.0,
+          "stems": [
+            "epiano",
+            "guitar"
+          ]
+        }
+      ],
+      "source": "Apple Loops \u00b7 Rolling Disco (guitar+electric piano+bass) + Throwback Funk Beat 01",
+      "use": "upbeat product tours, playful sequences",
+      "licensing": "Apple Loops (royalty-free, use in own productions)"
     }
   ]
 }
