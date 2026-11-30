@@ -53,6 +53,9 @@ private enum ConnectTargetKind {
 }
 
 private func classifyTarget(_ target: String) -> ConnectTargetKind {
+    if target.hasPrefix("app:") {
+        return .macos(appName: String(target.dropFirst(4)).trimmingCharacters(in: .whitespacesAndNewlines))
+    }
     if target.hasPrefix("http://") || target.hasPrefix("https://") {
         return .tunnelOnly(target)
     }
@@ -129,6 +132,9 @@ private func handleCreateSession(_ params: Any?, _ ctx: DaemonContext) throws ->
         ] as [String: Any]
 
     case .macos(let appName):
+        guard !appName.isEmpty else {
+            throw DaemonApiError(.badRequest, "app: requires an app name", status: 400)
+        }
         let sessionId = shortSessionId()
         let now = Int(Date().timeIntervalSince1970 * 1000)
         // TS parity (session.ts:372-383 generateName): a macos session's
