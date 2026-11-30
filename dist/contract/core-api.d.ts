@@ -498,6 +498,7 @@ export interface StartRecordingParams {
     bitrate?: VideoBitrate;
     hardware?: boolean;
     captureAudio?: boolean;
+    captureMicrophone?: boolean;
     captureCursor?: boolean;
     composite?: RecordingCompositeOptions;
 }

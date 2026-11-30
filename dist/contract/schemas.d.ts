@@ -400,6 +400,7 @@ export declare const startRecordingParamsSchema: z.ZodObject<{
     bitrate: z.ZodOptional<z.ZodEnum<["4M", "8M"]>>;
     hardware: z.ZodOptional<z.ZodBoolean>;
     captureAudio: z.ZodOptional<z.ZodBoolean>;
+    captureMicrophone: z.ZodOptional<z.ZodBoolean>;
     captureCursor: z.ZodOptional<z.ZodBoolean>;
     composite: z.ZodOptional<z.ZodObject<{
         enabled: z.ZodOptional<z.ZodBoolean>;
@@ -495,6 +496,7 @@ export declare const startRecordingParamsSchema: z.ZodObject<{
     } | undefined;
     hardware?: boolean | undefined;
     captureAudio?: boolean | undefined;
+    captureMicrophone?: boolean | undefined;
     captureCursor?: boolean | undefined;
 }, {
     sessionId: string;
@@ -521,6 +523,7 @@ export declare const startRecordingParamsSchema: z.ZodObject<{
     } | undefined;
     hardware?: boolean | undefined;
     captureAudio?: boolean | undefined;
+    captureMicrophone?: boolean | undefined;
     captureCursor?: boolean | undefined;
 }>;
 export declare const stopRecordingParamsSchema: z.ZodObject<{
@@ -2291,6 +2294,7 @@ export declare const operationParamSchemas: {
         bitrate: z.ZodOptional<z.ZodEnum<["4M", "8M"]>>;
         hardware: z.ZodOptional<z.ZodBoolean>;
         captureAudio: z.ZodOptional<z.ZodBoolean>;
+        captureMicrophone: z.ZodOptional<z.ZodBoolean>;
         captureCursor: z.ZodOptional<z.ZodBoolean>;
         composite: z.ZodOptional<z.ZodObject<{
             enabled: z.ZodOptional<z.ZodBoolean>;
@@ -2386,6 +2390,7 @@ export declare const operationParamSchemas: {
         } | undefined;
         hardware?: boolean | undefined;
         captureAudio?: boolean | undefined;
+        captureMicrophone?: boolean | undefined;
         captureCursor?: boolean | undefined;
     }, {
         sessionId: string;
@@ -2412,6 +2417,7 @@ export declare const operationParamSchemas: {
         } | undefined;
         hardware?: boolean | undefined;
         captureAudio?: boolean | undefined;
+        captureMicrophone?: boolean | undefined;
         captureCursor?: boolean | undefined;
     }>;
     stopRecording: z.ZodObject<{

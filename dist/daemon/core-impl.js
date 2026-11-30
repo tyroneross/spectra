@@ -262,6 +262,7 @@ export class CoreApiImplementation {
         const codec = params.codec ?? 'h264';
         const bitrate = params.bitrate ?? '8M';
         const captureAudio = params.captureAudio ?? false;
+        const captureMicrophone = params.captureMicrophone ?? false;
         const maxDurationSeconds = 300;
         await this.keepAwake.recordingStarted(recordingId);
         let handle;
@@ -283,6 +284,7 @@ export class CoreApiImplementation {
                 codec,
                 bitrate,
                 captureAudio,
+                captureMicrophone,
                 maxDurationSeconds,
             });
         }
@@ -1156,6 +1158,12 @@ class NativeRecordingProcess {
         });
     }
     async start() {
+        if (this.input.captureMicrophone) {
+            const capabilities = await this.send('capabilities', {}, 5_000);
+            if (capabilities.captureMicrophone !== true) {
+                throw new Error('The installed native helper does not support microphone recording. Rebuild Spectra before recording with Microphone enabled.');
+            }
+        }
         this.started = await this.send('startRecording', {
             recordingId: this.input.recordingId,
             sessionId: this.input.sessionId,
@@ -1168,6 +1176,7 @@ class NativeRecordingProcess {
             codec: this.input.codec,
             bitrate: this.input.bitrate,
             captureAudio: this.input.captureAudio,
+            captureMicrophone: this.input.captureMicrophone,
             maxDuration: this.input.maxDurationSeconds,
         }, 15_000);
         return this;

@@ -147,6 +147,7 @@ interface NativeStartRecordingInput {
     codec: string;
     bitrate: string;
     captureAudio: boolean;
+    captureMicrophone: boolean;
     maxDurationSeconds: number;
 }
 interface NativeStartRecordingOutput {

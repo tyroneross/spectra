@@ -139,6 +139,9 @@ function runCodesign(binaryPath, identity) {
         // every rebuild. See src/native/signing.ts for the full rationale.
         '-i', identifierFor(binaryPath),
         '--sign', identity,
+        ...(basename(binaryPath) === 'spectra-native'
+            ? ['--entitlements', join(findSwiftSource(), 'SpectraNative.entitlements')]
+            : []),
         binaryPath,
     ], { stdio: 'pipe' });
 }
@@ -247,7 +250,7 @@ export function isStale() {
         return true;
     const swiftDir = findSwiftSource();
     const files = getSwiftFiles(swiftDir);
-    const currentHash = computeSourceHash(files);
+    const currentHash = computeSourceHash([...files, join(swiftDir, 'SpectraNative-Info.plist'), join(swiftDir, 'SpectraNative.entitlements')]);
     const storedHash = readFileSync(HASH_PATH, 'utf-8').trim();
     return currentHash !== storedHash;
 }
@@ -338,9 +341,11 @@ export function compile() {
         '-framework', 'CoreMedia',
         '-framework', 'CoreVideo',
     ];
-    const cmd = ['swiftc', '-target', SWIFT_MACOS_TARGET, ...files, ...frameworks, '-o', BINARY_PATH].join(' ');
+    const args = ['-target', SWIFT_MACOS_TARGET, ...files, ...frameworks,
+        '-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__info_plist',
+        '-Xlinker', join(swiftDir, 'SpectraNative-Info.plist'), '-o', BINARY_PATH];
     try {
-        execSync(cmd, {
+        execFileSync('swiftc', args, {
             stdio: 'pipe',
             env: { ...process.env, MACOSX_DEPLOYMENT_TARGET: '14.0' },
         });
@@ -351,7 +356,7 @@ export function compile() {
     }
     signNativeBinary(BINARY_PATH);
     // Write source hash
-    const hash = computeSourceHash(files);
+    const hash = computeSourceHash([...files, join(swiftDir, 'SpectraNative-Info.plist'), join(swiftDir, 'SpectraNative.entitlements')]);
     writeFileSync(HASH_PATH, hash);
 }
 export function compileComposite() {
