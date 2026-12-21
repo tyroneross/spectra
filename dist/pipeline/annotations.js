@@ -106,7 +106,7 @@ export async function timedStepCardsPngFilter(opts) {
         const assetLabel = `stepCardPng${index}`;
         filters.push(`${labelRef(`${inputIndexStart + index}:v`)}format=rgba${fadeSuffix(timedCard)}${labelRef(assetLabel)}`);
         const nextLabel = `stepAnnotated${index}`;
-        filters.push(`${labelRef(currentLabel)}${labelRef(assetLabel)}overlay=x=0:y='${slideUpY(0, timedCard.startSec)}':shortest=1:enable='between(t\\,${timedCard.startSec}\\,${timedCard.endSec})'${labelRef(nextLabel)}`);
+        filters.push(`${labelRef(currentLabel)}${labelRef(assetLabel)}overlay=x=0:y='${slideUpY(-Math.max(0, Math.round(opts.bottomLiftPx ?? 0)), timedCard.startSec)}':shortest=1:enable='between(t\\,${timedCard.startSec}\\,${timedCard.endSec})'${labelRef(nextLabel)}`);
         currentLabel = nextLabel;
     }
     filters.push(`${labelRef(currentLabel)}format=yuv420p${outputRef}`);

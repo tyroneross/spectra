@@ -3,6 +3,7 @@ import { type TimedStepCard } from './annotations.js';
 import { type DemoScript } from './script.js';
 import { type CaptionBannerStyle, type CaptionBannerStyleName } from './text-render.js';
 import { type CursorPoint, type ZoomClick } from './zoom-keyframes.js';
+import type { DirectionProfile } from '../direction/types.js';
 export type ClicksJsonInput = string | ZoomClick[] | {
     clicks?: ZoomClick[];
     cursorPath?: CursorPoint[];
@@ -54,6 +55,13 @@ export interface PolishClipOptions {
      * turns on the dark-crush spotlight pre-pass by default -- see `spotlight`.
      */
     style?: CaptionBannerStyle | CaptionBannerStyleName;
+    /**
+     * Direction profile from `resolveDirection` (src/direction). Supplies the
+     * defaults for fps, style, output canvas, zoom timing, fades, intro card and
+     * caption tail. An explicit option on this call always wins over it. Absent
+     * => every default is unchanged.
+     */
+    direction?: DirectionProfile;
 }
 export interface PolishScriptOptions {
     /** Library-only cancellation; transport jobs own this signal. */
@@ -91,6 +99,13 @@ export interface PolishScriptOptions {
      * same clock as beat times — the intro shift is applied internally.
      */
     sfx?: SfxCue[];
+    /**
+     * Direction profile from `resolveDirection` (src/direction). Supplies the
+     * defaults for fps, style, output canvas, zoom timing, fades, intro card and
+     * caption tail. An explicit option on this call always wins over it. Absent
+     * => every default is unchanged.
+     */
+    direction?: DirectionProfile;
 }
 export interface PolishClipResult {
     outPath: string;

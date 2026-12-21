@@ -26,9 +26,13 @@ import { timedZoomFilter, zoomFilter } from './zoom-render.js';
  *    style object isn't assumed to want the spotlight look.
  * 4. Otherwise, no spotlight -- unchanged behavior.
  */
-async function resolveSpotlightOptions(requested, style, canvas, autoFocus) {
+async function resolveSpotlightOptions(requested, style, canvas, autoFocus, direction) {
     if (requested)
         return requested;
+    // A direction that says "no spotlight" (e.g. App Store: show the app as it
+    // is) overrides the bold-style default; an explicit `spotlight` still wins.
+    if (direction?.render.spotlight === 'off' && !autoFocus)
+        return undefined;
     if (autoFocus) {
         const filters = typeof autoFocus === 'object' ? autoFocus : {};
         const focal = await resolveFocalRect({ app: filters.app, title: filters.title, canvas });
@@ -39,8 +43,8 @@ async function resolveSpotlightOptions(requested, style, canvas, autoFocus) {
         return undefined;
     return { focal: defaultBoldSpotlightFocal(canvas) };
 }
-const OUTPUT_W = 1920;
-const OUTPUT_H = 1080;
+const DEFAULT_OUTPUT_W = 1920;
+const DEFAULT_OUTPUT_H = 1080;
 const DEFAULT_FPS = 60;
 const DEFAULT_FADE_MS = 250;
 // Intro title card: duration of the full-frame card rendered from
@@ -61,15 +65,24 @@ const MIN_FINAL_CAPTION_MS = 400;
 const CHROME_CACHE_VERSION = 1;
 const CHROME_CACHE_DIR = join(tmpdir(), 'spectra-frame-chrome');
 export async function polishClip(options) {
-    const fps = options.fps ?? DEFAULT_FPS;
+    const direction = options.direction;
+    const fps = options.fps ?? direction?.render.fps ?? DEFAULT_FPS;
     if (!Number.isInteger(fps) || fps <= 0) {
         throw new Error('fps must be a positive integer');
     }
+    const style = options.style ?? direction?.render.style;
+    const OUTPUT_W = direction?.render.canvas.width ?? DEFAULT_OUTPUT_W;
+    const OUTPUT_H = direction?.render.canvas.height ?? DEFAULT_OUTPUT_H;
+    const fadeMs = direction?.render.fadeMs;
+    // Text floor and safe zone for the direction's channel: never smaller than
+    // the channel minimum, never inside the platform's bottom chrome.
+    const textFloorPx = direction?.text.minFontPx || undefined;
+    const bottomLiftPx = direction?.text.bottomSafePx ?? 0;
     const [metadata, hasAudio] = await Promise.all([
         probeVideo(options.input, options.signal),
         probeHasAudio(options.input, options.signal),
     ]);
-    const spotlight = await resolveSpotlightOptions(options.spotlight, options.style, { w: metadata.width, h: metadata.height }, options.autoFocus);
+    const spotlight = await resolveSpotlightOptions(options.spotlight, style, { w: metadata.width, h: metadata.height }, options.autoFocus, direction);
     let renderInput = options.input;
     let spotlightTempPath;
     if (spotlight) {
@@ -98,13 +111,14 @@ export async function polishClip(options) {
             : parsed.clicks;
         const track = buildZoomTrack(effectiveClicks, durationMs, fps, {
             cursorPath: parsed.cursorPath,
+            ...(direction ? direction.render.zoom : {}),
         });
         let nextInputIndex = 1;
         const chrome = await renderFrameChromeAssets(nextInputIndex, OUTPUT_W, OUTPUT_H, fps, options.signal);
         nextInputIndex += 1;
         const captionText = options.caption?.trim();
         const captionOverlay = captionText
-            ? await buildClipCaptionOverlay(captionText, durationMs, nextInputIndex, OUTPUT_W, OUTPUT_H, options.style)
+            ? await buildClipCaptionOverlay(captionText, durationMs, nextInputIndex, OUTPUT_W, OUTPUT_H, style, fadeMs, textFloorPx, bottomLiftPx)
             : undefined;
         if (captionOverlay)
             nextInputIndex += 1;
@@ -160,15 +174,24 @@ export async function polishClip(options) {
     }
 }
 export async function polishScript(options) {
-    const fps = options.fps ?? DEFAULT_FPS;
+    const direction = options.direction;
+    const fps = options.fps ?? direction?.render.fps ?? DEFAULT_FPS;
     if (!Number.isInteger(fps) || fps <= 0) {
         throw new Error('fps must be a positive integer');
     }
+    const style = options.style ?? direction?.render.style;
+    const OUTPUT_W = direction?.render.canvas.width ?? DEFAULT_OUTPUT_W;
+    const OUTPUT_H = direction?.render.canvas.height ?? DEFAULT_OUTPUT_H;
+    const fadeMs = direction?.render.fadeMs;
+    // Text floor and safe zone for the direction's channel: never smaller than
+    // the channel minimum, never inside the platform's bottom chrome.
+    const textFloorPx = direction?.text.minFontPx || undefined;
+    const bottomLiftPx = direction?.text.bottomSafePx ?? 0;
     const [metadata, hasAudio] = await Promise.all([
         probeVideo(options.input, options.signal),
         probeHasAudio(options.input, options.signal),
     ]);
-    const spotlight = await resolveSpotlightOptions(options.spotlight, options.style, { w: metadata.width, h: metadata.height }, options.autoFocus);
+    const spotlight = await resolveSpotlightOptions(options.spotlight, style, { w: metadata.width, h: metadata.height }, options.autoFocus, direction);
     let renderInput = options.input;
     let spotlightTempPath;
     if (spotlight) {
@@ -192,10 +215,12 @@ export async function polishScript(options) {
         // shifted later by the same amount, so zoom windows, step cards, and the
         // final caption stay aligned with the content they were authored against.
         const title = options.script.title?.trim();
-        const titleCardPath = title
+        // A direction with introCardMs 0 (social feeds, App Store) drops the card:
+        // the hook has to land in the first seconds, not after a title.
+        const titleCardPath = title && direction?.render.introCardMs !== 0
             ? await renderTitleCardPng({ text: title, outW: OUTPUT_W, outH: OUTPUT_H })
             : undefined;
-        const introMs = titleCardPath ? INTRO_CARD_MS : 0;
+        const introMs = titleCardPath ? (direction?.render.introCardMs ?? INTRO_CARD_MS) : 0;
         const script = introMs > 0 ? shiftScriptBy(options.script, introMs) : options.script;
         const durationMs = (metadata.durationMs ?? scriptDurationMs(options.script)) + introMs;
         const frames = frameCount(durationMs, fps);
@@ -206,10 +231,10 @@ export async function polishScript(options) {
         // The caption's tail window and the step-card list come from ONE plan so
         // they cannot drift apart: whichever path draws the caption, the cards it
         // trimmed are the cards that get rendered.
-        const captionPlan = finalCaption ? finalCaptionPlan(script, finalCaption, durationMs) : undefined;
+        const captionPlan = finalCaption ? finalCaptionPlan(script, finalCaption, durationMs, direction?.render.finalCaptionTailMs) : undefined;
         const captionWindow = captionPlan?.window ?? undefined;
         const captionOverlay = finalCaption && captionWindow
-            ? await buildTimedCaptionOverlay(finalCaption, captionWindow, nextInputIndex, OUTPUT_W, OUTPUT_H, 'framed', 'captioned', options.style)
+            ? await buildTimedCaptionOverlay(finalCaption, captionWindow, nextInputIndex, OUTPUT_W, OUTPUT_H, 'framed', 'captioned', style, fadeMs, textFloorPx, bottomLiftPx)
             : undefined;
         if (captionOverlay)
             nextInputIndex += 1;
@@ -217,7 +242,7 @@ export async function polishScript(options) {
         // the tail, otherwise it would band the whole clip and overlap every card.
         const fallbackCaption = captionOverlay || !captionWindow ? undefined : finalCaption;
         const captionMode = fallbackCaption && !(await ffmpegHasFilter('drawtext')) ? 'bitmap' : 'drawtext';
-        const zoom = timedZoomFilter(scriptZoomWindows(script, durationMs), durationMs, metadata.width, metadata.height, OUTPUT_W, OUTPUT_H, fps);
+        const zoom = timedZoomFilter(scriptZoomWindows(script, durationMs), durationMs, metadata.width, metadata.height, OUTPUT_W, OUTPUT_H, fps, direction ? { easeInMs: direction.render.zoom.easeInMs, easeOutMs: direction.render.zoom.easeOutMs } : {});
         const frame = framingFilter({
             inputLabel: 'zoomed',
             outputLabel: 'framed',
@@ -238,10 +263,13 @@ export async function polishScript(options) {
             outW: OUTPUT_W,
             outH: OUTPUT_H,
             inputIndexStart: nextInputIndex,
-            style: options.style,
+            style,
+            ...(fadeMs !== undefined ? { fadeMs } : {}),
+            ...(textFloorPx ? { fontSize: Math.max(40, textFloorPx) } : {}),
+            bottomLiftPx,
         });
         const titleOverlay = titleCardPath
-            ? buildTitleCardOverlay(titleCardPath, introMs, cardPlan.nextInputIndex, fps, 'carded', 'v')
+            ? buildTitleCardOverlay(titleCardPath, introMs, cardPlan.nextInputIndex, fps, 'carded', 'v', OUTPUT_W, OUTPUT_H)
             : undefined;
         const imagePaths = [
             ...(captionOverlay ? [captionOverlay.path] : []),
@@ -377,7 +405,7 @@ async function exists(path) {
  * scale from INTRO_SCALE to 1:1 on entry and back on exit. Overlaid on top of
  * the fully-composited frame (after step cards) for [0, introMs).
  */
-function buildTitleCardOverlay(path, introMs, inputIndex, fps, inputLabel, outputLabel) {
+function buildTitleCardOverlay(path, introMs, inputIndex, fps, inputLabel, outputLabel, OUTPUT_W = DEFAULT_OUTPUT_W, OUTPUT_H = DEFAULT_OUTPUT_H) {
     const endSec = seconds(introMs);
     const fadeMs = Math.min(INTRO_FADE_MS, introMs / 2);
     const fadeSec = seconds(fadeMs);
@@ -394,22 +422,23 @@ function buildTitleCardOverlay(path, introMs, inputIndex, fps, inputLabel, outpu
     ].join(';');
     return { path, outputLabel, filter };
 }
-async function buildClipCaptionOverlay(caption, durationMs, inputIndex, outW, outH, style) {
-    return buildTimedCaptionOverlay(caption, { startMs: 0, endMs: Math.max(0, durationMs) }, inputIndex, outW, outH, 'framed', 'v', style);
+async function buildClipCaptionOverlay(caption, durationMs, inputIndex, outW, outH, style, fadeMs, textFloorPx, bottomLiftPx = 0) {
+    return buildTimedCaptionOverlay(caption, { startMs: 0, endMs: Math.max(0, durationMs) }, inputIndex, outW, outH, 'framed', 'v', style, fadeMs, textFloorPx, bottomLiftPx);
 }
-async function buildTimedCaptionOverlay(text, window, inputIndex, outW, outH, inputLabel, outputLabel, style) {
+async function buildTimedCaptionOverlay(text, window, inputIndex, outW, outH, inputLabel, outputLabel, style, captionFadeMs = DEFAULT_FADE_MS, textFloorPx, bottomLiftPx = 0) {
     const path = await renderCaptionPng({
         text,
         outW,
         outH,
         style,
+        ...(textFloorPx ? { fontSize: Math.max(48, textFloorPx) } : {}),
     });
     if (!path)
         return undefined;
     const startSec = seconds(window.startMs);
     const endSec = seconds(window.endMs);
     const duration = window.endMs - window.startMs;
-    const fadeMs = Math.min(DEFAULT_FADE_MS, duration / 2);
+    const fadeMs = Math.min(captionFadeMs, duration / 2);
     const fadeSec = seconds(fadeMs);
     const fadeOutStartSec = seconds(window.endMs - fadeMs);
     const fade = fadeSec === '0'
@@ -419,7 +448,7 @@ async function buildTimedCaptionOverlay(text, window, inputIndex, outW, outH, in
     return {
         path,
         outputLabel,
-        filter: `${labelRef(`${inputIndex}:v`)}format=rgba${fade}${labelRef(assetLabel)};${labelRef(inputLabel)}${labelRef(assetLabel)}overlay=x=0:y=0:shortest=1:enable='between(t\\,${startSec}\\,${endSec})'${labelRef(outputLabel)}`,
+        filter: `${labelRef(`${inputIndex}:v`)}format=rgba${fade}${labelRef(assetLabel)};${labelRef(inputLabel)}${labelRef(assetLabel)}overlay=x=0:y=${-Math.max(0, Math.round(bottomLiftPx))}:shortest=1:enable='between(t\\,${startSec}\\,${endSec})'${labelRef(outputLabel)}`,
     };
 }
 /**

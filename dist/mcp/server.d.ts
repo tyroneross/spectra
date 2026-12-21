@@ -24,7 +24,29 @@ export declare const spectraDemoInputShape: {
         app?: string | undefined;
         title?: string | undefined;
     }>]>>;
-    action: z.ZodEnum<["scan", "polish", "auto-ramp", "record-composite", "polish-clip", "polish-script", "run-script", "compose", "compose-status"]>;
+    action: z.ZodEnum<["direct", "scan", "polish", "auto-ramp", "record-composite", "polish-clip", "polish-script", "run-script", "compose", "compose-status"]>;
+    direction: z.ZodOptional<z.ZodObject<{
+        text: z.ZodOptional<z.ZodString>;
+        audience: z.ZodOptional<z.ZodEnum<["developer", "enterprise", "investor", "smb", "consumer"]>>;
+        goal: z.ZodOptional<z.ZodEnum<["awareness", "evaluation", "conversion", "onboarding", "retention"]>>;
+        channel: z.ZodOptional<z.ZodEnum<["short-vertical", "paid-social", "linkedin", "product-hunt", "app-store", "website-hero", "youtube-demo", "youtube-tutorial", "docs", "sales-deck"]>>;
+        platform: z.ZodOptional<z.ZodEnum<["web", "macos", "ios", "watchos", "terminal"]>>;
+        durationSec: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }>>;
     input: z.ZodOptional<z.ZodString>;
     threshold: z.ZodOptional<z.ZodNumber>;
     deadSpeed: z.ZodOptional<z.ZodNumber>;
@@ -74,8 +96,8 @@ export declare const spectraDemoInputShape: {
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }, {
@@ -86,8 +108,8 @@ export declare const spectraDemoInputShape: {
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }>, "many">;
@@ -105,8 +127,8 @@ export declare const spectraDemoInputShape: {
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -125,8 +147,8 @@ export declare const spectraDemoInputShape: {
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];

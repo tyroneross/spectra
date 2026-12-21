@@ -1,6 +1,257 @@
 import { z } from 'zod';
 import type { ToolContext } from '../context.js';
+export declare const DirectionInputSchema: z.ZodObject<{
+    text: z.ZodOptional<z.ZodString>;
+    audience: z.ZodOptional<z.ZodEnum<["developer", "enterprise", "investor", "smb", "consumer"]>>;
+    goal: z.ZodOptional<z.ZodEnum<["awareness", "evaluation", "conversion", "onboarding", "retention"]>>;
+    channel: z.ZodOptional<z.ZodEnum<["short-vertical", "paid-social", "linkedin", "product-hunt", "app-store", "website-hero", "youtube-demo", "youtube-tutorial", "docs", "sales-deck"]>>;
+    platform: z.ZodOptional<z.ZodEnum<["web", "macos", "ios", "watchos", "terminal"]>>;
+    durationSec: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    text?: string | undefined;
+    platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+    audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+    goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+    channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+    durationSec?: number | undefined;
+}, {
+    text?: string | undefined;
+    platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+    audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+    goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+    channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+    durationSec?: number | undefined;
+}>;
 export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<{
+    action: z.ZodLiteral<"direct">;
+    direction: z.ZodObject<{
+        text: z.ZodOptional<z.ZodString>;
+        audience: z.ZodOptional<z.ZodEnum<["developer", "enterprise", "investor", "smb", "consumer"]>>;
+        goal: z.ZodOptional<z.ZodEnum<["awareness", "evaluation", "conversion", "onboarding", "retention"]>>;
+        channel: z.ZodOptional<z.ZodEnum<["short-vertical", "paid-social", "linkedin", "product-hunt", "app-store", "website-hero", "youtube-demo", "youtube-tutorial", "docs", "sales-deck"]>>;
+        platform: z.ZodOptional<z.ZodEnum<["web", "macos", "ios", "watchos", "terminal"]>>;
+        durationSec: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }>;
+    script: z.ZodOptional<z.ZodObject<{
+        title: z.ZodOptional<z.ZodString>;
+        finalCaption: z.ZodOptional<z.ZodString>;
+        beats: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            stepLabel: z.ZodOptional<z.ZodString>;
+            stepText: z.ZodOptional<z.ZodString>;
+            startMs: z.ZodNumber;
+            endMs: z.ZodNumber;
+            zoom: z.ZodOptional<z.ZodObject<{
+                cx: z.ZodNumber;
+                cy: z.ZodNumber;
+                scale: z.ZodNumber;
+            }, "strip", z.ZodTypeAny, {
+                cx: number;
+                cy: number;
+                scale: number;
+            }, {
+                cx: number;
+                cy: number;
+                scale: number;
+            }>>;
+            sound: z.ZodOptional<z.ZodObject<{
+                file: z.ZodString;
+                offsetMs: z.ZodOptional<z.ZodNumber>;
+            }, "strip", z.ZodTypeAny, {
+                file: string;
+                offsetMs?: number | undefined;
+            }, {
+                file: string;
+                offsetMs?: number | undefined;
+            }>>;
+            action: z.ZodOptional<z.ZodObject<{
+                kind: z.ZodEnum<["search", "click", "scroll", "navigate", "hold"]>;
+                target: z.ZodOptional<z.ZodString>;
+                value: z.ZodOptional<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            }, {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            }>>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }, {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }>, "many">;
+    }, "strip", z.ZodTypeAny, {
+        beats: {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }[];
+        title?: string | undefined;
+        finalCaption?: string | undefined;
+    }, {
+        beats: {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }[];
+        title?: string | undefined;
+        finalCaption?: string | undefined;
+    }>>;
+}, "strip", z.ZodTypeAny, {
+    action: "direct";
+    direction: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    };
+    script?: {
+        beats: {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }[];
+        title?: string | undefined;
+        finalCaption?: string | undefined;
+    } | undefined;
+}, {
+    action: "direct";
+    direction: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    };
+    script?: {
+        beats: {
+            id: string;
+            startMs: number;
+            endMs: number;
+            action?: {
+                kind: "click" | "scroll" | "search" | "navigate" | "hold";
+                value?: string | undefined;
+                target?: string | undefined;
+            } | undefined;
+            stepText?: string | undefined;
+            stepLabel?: string | undefined;
+            zoom?: {
+                cx: number;
+                cy: number;
+                scale: number;
+            } | undefined;
+            sound?: {
+                file: string;
+                offsetMs?: number | undefined;
+            } | undefined;
+        }[];
+        title?: string | undefined;
+        finalCaption?: string | undefined;
+    } | undefined;
+}>, z.ZodObject<{
     action: z.ZodLiteral<"scan">;
     input: z.ZodString;
     threshold: z.ZodOptional<z.ZodNumber>;
@@ -56,8 +307,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }, {
@@ -68,8 +319,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }>, "many">;
@@ -87,8 +338,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -107,8 +358,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -132,8 +383,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -156,8 +407,8 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -314,6 +565,28 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         blur?: number | undefined;
         feather?: number | undefined;
     }>>;
+    direction: z.ZodOptional<z.ZodObject<{
+        text: z.ZodOptional<z.ZodString>;
+        audience: z.ZodOptional<z.ZodEnum<["developer", "enterprise", "investor", "smb", "consumer"]>>;
+        goal: z.ZodOptional<z.ZodEnum<["awareness", "evaluation", "conversion", "onboarding", "retention"]>>;
+        channel: z.ZodOptional<z.ZodEnum<["short-vertical", "paid-social", "linkedin", "product-hunt", "app-store", "website-hero", "youtube-demo", "youtube-tutorial", "docs", "sales-deck"]>>;
+        platform: z.ZodOptional<z.ZodEnum<["web", "macos", "ios", "watchos", "terminal"]>>;
+        durationSec: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     action: "polish-clip";
     input: string;
@@ -335,6 +608,14 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         }[] | undefined;
     };
     fps?: number | undefined;
+    direction?: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    } | undefined;
     caption?: string | undefined;
     style?: "bold" | "cool" | "warm" | undefined;
     spotlight?: {
@@ -373,6 +654,14 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         }[] | undefined;
     };
     fps?: number | undefined;
+    direction?: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    } | undefined;
     caption?: string | undefined;
     style?: "bold" | "cool" | "warm" | undefined;
     spotlight?: {
@@ -594,6 +883,28 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         file: string;
         atMs: number;
     }>, "many">>;
+    direction: z.ZodOptional<z.ZodObject<{
+        text: z.ZodOptional<z.ZodString>;
+        audience: z.ZodOptional<z.ZodEnum<["developer", "enterprise", "investor", "smb", "consumer"]>>;
+        goal: z.ZodOptional<z.ZodEnum<["awareness", "evaluation", "conversion", "onboarding", "retention"]>>;
+        channel: z.ZodOptional<z.ZodEnum<["short-vertical", "paid-social", "linkedin", "product-hunt", "app-store", "website-hero", "youtube-demo", "youtube-tutorial", "docs", "sales-deck"]>>;
+        platform: z.ZodOptional<z.ZodEnum<["web", "macos", "ios", "watchos", "terminal"]>>;
+        durationSec: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }, {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     action: "polish-script";
     input: string;
@@ -624,6 +935,14 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         finalCaption?: string | undefined;
     };
     fps?: number | undefined;
+    direction?: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    } | undefined;
     style?: "bold" | "cool" | "warm" | undefined;
     voiceover?: string | undefined;
     spotlight?: {
@@ -676,6 +995,14 @@ export declare const DemoSchema: z.ZodDiscriminatedUnion<"action", [z.ZodObject<
         finalCaption?: string | undefined;
     };
     fps?: number | undefined;
+    direction?: {
+        text?: string | undefined;
+        platform?: "web" | "macos" | "ios" | "watchos" | "terminal" | undefined;
+        audience?: "developer" | "enterprise" | "investor" | "smb" | "consumer" | undefined;
+        goal?: "awareness" | "evaluation" | "conversion" | "onboarding" | "retention" | undefined;
+        channel?: "docs" | "app-store" | "short-vertical" | "paid-social" | "linkedin" | "product-hunt" | "website-hero" | "youtube-demo" | "youtube-tutorial" | "sales-deck" | undefined;
+        durationSec?: number | undefined;
+    } | undefined;
     style?: "bold" | "cool" | "warm" | undefined;
     voiceover?: string | undefined;
     spotlight?: {

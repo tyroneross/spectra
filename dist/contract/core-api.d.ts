@@ -1014,6 +1014,7 @@ export interface DemoPolishClipParams {
     out: string;
     fps?: number;
     spotlight?: DemoSpotlightOptions;
+    direction?: DemoDirectionInput;
 }
 export interface DemoPolishScriptParams {
     style?: 'cool' | 'warm' | 'bold';
@@ -1022,6 +1023,7 @@ export interface DemoPolishScriptParams {
         title?: string;
     };
     spotlight?: DemoSpotlightOptions;
+    direction?: DemoDirectionInput;
     action: 'polish-script';
     input: string;
     script: DemoScript;
@@ -1102,8 +1104,29 @@ export interface DemoStoryStatus {
     result?: DemoStoryResult;
     error?: string;
 }
-export type DemoParams = DemoComposeParams | DemoComposeStatusParams | DemoScanParams | DemoPolishParams | DemoAutoRampParams | DemoRecordCompositeParams | DemoPolishClipParams | DemoPolishScriptParams | DemoRunScriptParams;
-export type DemoResult = DemoStoryStatus | DemoScanResult | DemoPolishResult | AutoRampDemoResult | DemoPolishClipResult | DemoPolishScriptResult | DemoRunScriptResult | RecordCompositeResult;
+/** Mirrors src/direction/types.ts DirectionInput. */
+export interface DemoDirectionInput {
+    text?: string;
+    audience?: 'developer' | 'enterprise' | 'investor' | 'smb' | 'consumer';
+    goal?: 'awareness' | 'evaluation' | 'conversion' | 'onboarding' | 'retention';
+    channel?: 'short-vertical' | 'paid-social' | 'linkedin' | 'product-hunt' | 'app-store' | 'website-hero' | 'youtube-demo' | 'youtube-tutorial' | 'docs' | 'sales-deck';
+    platform?: 'web' | 'macos' | 'ios' | 'watchos' | 'terminal';
+    durationSec?: number;
+}
+/** Resolve audience / goal / channel into a direction profile; no rendering. */
+export interface DemoDirectParams {
+    action: 'direct';
+    direction: DemoDirectionInput;
+    script?: DemoScript;
+}
+/** `brief` and `profile` mirror src/direction/types.ts DirectionBrief / DirectionProfile. */
+export interface DemoDirectResult {
+    brief: Record<string, unknown>;
+    profile: Record<string, unknown>;
+    findings?: Array<Record<string, unknown>>;
+}
+export type DemoParams = DemoDirectParams | DemoComposeParams | DemoComposeStatusParams | DemoScanParams | DemoPolishParams | DemoAutoRampParams | DemoRecordCompositeParams | DemoPolishClipParams | DemoPolishScriptParams | DemoRunScriptParams;
+export type DemoResult = DemoDirectResult | DemoStoryStatus | DemoScanResult | DemoPolishResult | AutoRampDemoResult | DemoPolishClipResult | DemoPolishScriptResult | DemoRunScriptResult | RecordCompositeResult;
 export type ComputerUseAxStatus = 'ok' | 'empty' | 'no-window';
 export interface ComputerUseNode {
     /** Optional — absent means 'ax' (mirrors src/computer-use/types.ts AxNode.source). */

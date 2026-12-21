@@ -986,8 +986,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }, {
@@ -998,8 +998,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }>, "many">;
@@ -1017,8 +1017,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -1037,8 +1037,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -1062,8 +1062,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -1086,8 +1086,8 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
                 w: number;
                 h: number;
             };
-            startSec: number;
             durationSec: number;
+            startSec: number;
             caption?: string | undefined;
             captionPngPath?: string | undefined;
         }[];
@@ -2849,8 +2849,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }, {
@@ -2861,8 +2861,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }>, "many">;
@@ -2880,8 +2880,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }[];
@@ -2900,8 +2900,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }[];
@@ -2925,8 +2925,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }[];
@@ -2949,8 +2949,8 @@ export declare const operationParamSchemas: {
                     w: number;
                     h: number;
                 };
-                startSec: number;
                 durationSec: number;
+                startSec: number;
                 caption?: string | undefined;
                 captionPngPath?: string | undefined;
             }[];
@@ -3916,11 +3916,11 @@ export declare const callerHintSchema: z.ZodObject<{
     name: z.ZodOptional<z.ZodString>;
     pid: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
-    surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+    surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
     pid?: number | undefined;
     name?: string | undefined;
 }, {
-    surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+    surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
     pid?: number | undefined;
     name?: string | undefined;
 }>;
@@ -3952,7 +3952,7 @@ export declare const verifiedCallerSchema: z.ZodObject<{
     pid: z.ZodOptional<z.ZodNumber>;
     tokenId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+    surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
     verifiedBy: "bearer-token" | "unix-peer";
     capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
     pid?: number | undefined;
@@ -3960,7 +3960,7 @@ export declare const verifiedCallerSchema: z.ZodObject<{
     gid?: number | undefined;
     tokenId?: string | undefined;
 }, {
-    surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+    surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
     verifiedBy: "bearer-token" | "unix-peer";
     capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
     pid?: number | undefined;
@@ -3977,11 +3977,11 @@ export declare const apiRequestEnvelopeSchema: z.ZodObject<{
         name: z.ZodOptional<z.ZodString>;
         pid: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         pid?: number | undefined;
         name?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         pid?: number | undefined;
         name?: string | undefined;
     }>>;
@@ -3992,7 +3992,7 @@ export declare const apiRequestEnvelopeSchema: z.ZodObject<{
     operation: CoreApiOperation;
     params?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         pid?: number | undefined;
         name?: string | undefined;
     } | undefined;
@@ -4002,7 +4002,7 @@ export declare const apiRequestEnvelopeSchema: z.ZodObject<{
     operation: CoreApiOperation;
     params?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         pid?: number | undefined;
         name?: string | undefined;
     } | undefined;
@@ -4022,7 +4022,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
         pid: z.ZodOptional<z.ZodNumber>;
         tokenId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4030,7 +4030,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4046,7 +4046,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
     apiVersion: 2;
     result?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4054,7 +4054,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }, {
     timestamp: number;
     ok: true;
@@ -4062,7 +4062,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
     apiVersion: 2;
     result?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4070,7 +4070,7 @@ export declare const apiSuccessEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }>;
 export declare const apiErrorEnvelopeSchema: z.ZodObject<{
     apiVersion: z.ZodLiteral<2>;
@@ -4105,7 +4105,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
         pid: z.ZodOptional<z.ZodNumber>;
         tokenId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4113,7 +4113,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4135,7 +4135,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
     apiVersion: 2;
     requestId?: string | undefined;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4143,7 +4143,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }, {
     timestamp: number;
     error: {
@@ -4157,7 +4157,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
     apiVersion: 2;
     requestId?: string | undefined;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4165,7 +4165,7 @@ export declare const apiErrorEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }>;
 export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z.ZodObject<{
     apiVersion: z.ZodLiteral<2>;
@@ -4182,7 +4182,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         pid: z.ZodOptional<z.ZodNumber>;
         tokenId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4190,7 +4190,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4206,7 +4206,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
     apiVersion: 2;
     result?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4214,7 +4214,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }, {
     timestamp: number;
     ok: true;
@@ -4222,7 +4222,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
     apiVersion: 2;
     result?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4230,7 +4230,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }>, z.ZodObject<{
     apiVersion: z.ZodLiteral<2>;
     requestId: z.ZodOptional<z.ZodString>;
@@ -4264,7 +4264,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         pid: z.ZodOptional<z.ZodNumber>;
         tokenId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4272,7 +4272,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4294,7 +4294,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
     apiVersion: 2;
     requestId?: string | undefined;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4302,7 +4302,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }, {
     timestamp: number;
     error: {
@@ -4316,7 +4316,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
     apiVersion: 2;
     requestId?: string | undefined;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4324,7 +4324,7 @@ export declare const apiResponseEnvelopeSchema: z.ZodDiscriminatedUnion<"ok", [z
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }>]>;
 export declare const daemonEventEnvelopeSchema: z.ZodObject<{
     apiVersion: z.ZodLiteral<2>;
@@ -4341,7 +4341,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
         pid: z.ZodOptional<z.ZodNumber>;
         tokenId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4349,7 +4349,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     }, {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4367,7 +4367,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
     sessionId?: string | undefined;
     data?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4375,7 +4375,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }, {
     type: "error" | "session.created" | "decision.recorded" | "artifact.added" | "recording.status" | "session.closed" | "action.completed" | "daemon.ready" | "daemon.health" | "permission.changed" | "windows.changed" | "snapshot.observed" | "library.changed";
     apiVersion: 2;
@@ -4384,7 +4384,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
     sessionId?: string | undefined;
     data?: unknown;
     caller?: {
-        surface: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test";
+        surface: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test";
         verifiedBy: "bearer-token" | "unix-peer";
         capabilities: ("daemon:read" | "permissions:read" | "permissions:request" | "windows:read" | "sessions:read" | "sessions:write" | "ui:read" | "ui:act" | "analysis:read" | "discover:write" | "media:capture" | "media:record" | "terminal:read" | "terminal:record" | "library:read" | "library:write" | "demo:write")[];
         pid?: number | undefined;
@@ -4392,7 +4392,7 @@ export declare const daemonEventEnvelopeSchema: z.ZodObject<{
         gid?: number | undefined;
         tokenId?: string | undefined;
     } | undefined;
-    deliveryPath?: "unknown" | "stdio-mcp" | "cli" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
+    deliveryPath?: "unknown" | "cli" | "stdio-mcp" | "menubar" | "slash-command" | "http-mcp" | "test" | undefined;
 }>;
 export interface ContractSurface {
     apiVersion: number;

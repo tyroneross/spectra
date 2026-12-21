@@ -1,4 +1,6 @@
 import { startStoryJob, getStoryStatus } from '../../pipeline/story.js';
+import { lintScript, resolveDirection } from '../../direction/index.js';
+import { directionInputSchema } from '../../direction/schema.js';
 import { composeParamsSchema, composeStatusParamsSchema, polishStyleSchema, autoFocusSchema, storySpotlightSchema } from '../../pipeline/story-schema.js';
 // src/mcp/tools/demo.ts
 // MCP tool handler for spectra_demo — polished agent demo video production.
@@ -86,7 +88,13 @@ const SpotlightSchema = z.object({
     blur: z.number().optional().describe('Background gblur sigma (default 8)'),
     feather: z.number().optional().describe('Soft edge width between focal and periphery, px (default 26)'),
 }).describe('Whole-clip spotlight: sharp focal pane, dark-crushed + blurred periphery');
+export const DirectionInputSchema = directionInputSchema;
 export const DemoSchema = z.discriminatedUnion('action', [
+    z.object({
+        action: z.literal('direct'),
+        direction: DirectionInputSchema,
+        script: DemoScriptSchema.optional().describe('Optional beat script to check against the resolved direction'),
+    }),
     z.object({
         action: z.literal('scan'),
         input: z.string().describe('Path to the source video to scan'),
@@ -117,6 +125,7 @@ export const DemoSchema = z.discriminatedUnion('action', [
         out: z.string().describe('Output mp4 path'),
         fps: z.number().optional().describe('Output fps (default 60)'),
         spotlight: SpotlightSchema.optional(),
+        direction: DirectionInputSchema.optional(),
     }),
     z.object({
         action: z.literal('polish-script'),
@@ -129,6 +138,7 @@ export const DemoSchema = z.discriminatedUnion('action', [
         voiceover: z.string().optional().describe('Path to a voiceover audio file — REPLACES input audio, synced to t=0 and padded/trimmed to the video duration'),
         music: z.string().optional().describe('Path to a music-bed audio file — MIXED under the base track (voiceover or source audio), ducked under sfx cues, padded/trimmed to the video duration'),
         sfx: z.array(z.object({ atMs: z.number(), file: z.string() })).optional().describe('Sound-effect cues mixed over the base track + music bed — atMs is on the source content timeline'),
+        direction: DirectionInputSchema.optional(),
     }),
     z.object({
         action: z.literal('run-script'),
@@ -137,6 +147,19 @@ export const DemoSchema = z.discriminatedUnion('action', [
     }),
     composeParamsSchema, composeStatusParamsSchema,
 ]);
+/** What a directed render reports back: what was resolved, what was assumed, what the script still misses. */
+function directionReceipt(directed, findings = []) {
+    const { brief, profile } = directed;
+    return {
+        audience: brief.audience.value,
+        goal: brief.goal.value,
+        channel: brief.channel.value,
+        needsConfirmation: brief.needsConfirmation,
+        questions: brief.questions,
+        applied: profile.render,
+        findings,
+    };
+}
 // ─── Handler ──────────────────────────────────────────────────
 export async function handleDemo(params, _ctx) {
     const parsed = DemoSchema.parse(params);
@@ -144,6 +167,14 @@ export async function handleDemo(params, _ctx) {
         return startStoryJob(parsed.storyPath, parsed.outDir);
     if (parsed.action === 'compose-status')
         return getStoryStatus(parsed.outDir);
+    if (parsed.action === 'direct') {
+        const { brief, profile } = resolveDirection(parsed.direction);
+        return {
+            brief,
+            profile,
+            ...(parsed.script ? { findings: lintScript(parsed.script, profile) } : {}),
+        };
+    }
     if (parsed.action === 'scan') {
         return scanActivity(parsed.input, { threshold: parsed.threshold });
     }
@@ -158,7 +189,8 @@ export async function handleDemo(params, _ctx) {
         });
     }
     if (parsed.action === 'polish-clip') {
-        return polishClip({
+        const directed = parsed.direction ? resolveDirection(parsed.direction) : undefined;
+        const result = await polishClip({
             input: parsed.input,
             clicksJson: parsed.clicksJson,
             caption: parsed.caption,
@@ -166,10 +198,13 @@ export async function handleDemo(params, _ctx) {
             fps: parsed.fps,
             spotlight: parsed.spotlight,
             style: parsed.style, autoFocus: parsed.autoFocus,
+            direction: directed?.profile,
         });
+        return directed ? { ...result, direction: directionReceipt(directed) } : result;
     }
     if (parsed.action === 'polish-script') {
-        return polishScript({
+        const directed = parsed.direction ? resolveDirection(parsed.direction) : undefined;
+        const result = await polishScript({
             input: parsed.input,
             script: parsed.script,
             outPath: parsed.out,
@@ -178,7 +213,11 @@ export async function handleDemo(params, _ctx) {
             style: parsed.style, spotlight: parsed.spotlight, autoFocus: parsed.autoFocus,
             music: parsed.music,
             sfx: parsed.sfx,
+            direction: directed?.profile,
         });
+        return directed
+            ? { ...result, direction: directionReceipt(directed, lintScript(parsed.script, directed.profile)) }
+            : result;
     }
     if (parsed.action === 'run-script') {
         const log = await runDemoScript(parsed.script, { cdpUrl: parsed.cdpUrl });

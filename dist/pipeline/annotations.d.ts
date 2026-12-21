@@ -23,6 +23,8 @@ export interface TimedStepCardsFilterOptions {
     inputIndexStart?: number;
     /** Caption banner style preset (Pillow PNG path only; the ffmpeg bitmap fallback always uses CAPTION_BANNER_SPEC). */
     style?: CaptionBannerStyle | CaptionBannerStyleName;
+    /** Raise the card banner this many pixels off the bottom edge, clear of platform chrome (PNG path only). */
+    bottomLiftPx?: number;
 }
 export interface TimedStepCardsFilterPlan {
     filter: string;

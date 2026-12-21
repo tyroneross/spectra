@@ -26,7 +26,7 @@ export function zoomFilter(track, srcW, srcH, outW = DEFAULT_OUTPUT_WIDTH, outH 
         `fps=${fps}`,
     ].join(':');
 }
-export function timedZoomFilter(windows, totalMs, srcW, srcH, outW = DEFAULT_OUTPUT_WIDTH, outH = DEFAULT_OUTPUT_HEIGHT, fps = DEFAULT_OUTPUT_FPS) {
+export function timedZoomFilter(windows, totalMs, srcW, srcH, outW = DEFAULT_OUTPUT_WIDTH, outH = DEFAULT_OUTPUT_HEIGHT, fps = DEFAULT_OUTPUT_FPS, ease = {}) {
     assertNonNegativeFinite(totalMs, 'totalMs');
     assertPositiveInteger(srcW, 'srcW');
     assertPositiveInteger(srcH, 'srcH');
@@ -34,7 +34,7 @@ export function timedZoomFilter(windows, totalMs, srcW, srcH, outW = DEFAULT_OUT
     assertPositiveInteger(outH, 'outH');
     assertPositiveInteger(fps, 'fps');
     const normalized = normalizeWindows(windows, totalMs);
-    const zoomExpr = timedExpression(1, normalized, fps, 'n', (window) => timedScaleExpression(window, fps, 'n'));
+    const zoomExpr = timedExpression(1, normalized, fps, 'n', (window) => timedScaleExpression(window, fps, 'n', ease));
     const cxExpr = timedExpression(0.5, normalized, fps, 'n', (window) => formatNumber(clamp(window.cx, 0, 1)));
     const cyExpr = timedExpression(0.5, normalized, fps, 'n', (window) => formatNumber(clamp(window.cy, 0, 1)));
     const scaledWExpr = `trunc(${outW}*(${zoomExpr})/2)*2`;
@@ -123,10 +123,10 @@ function timedExpression(defaultValue, windows, fps, frameVariable, valueExpress
     }
     return expr;
 }
-function timedScaleExpression(window, fps, frameVariable) {
+function timedScaleExpression(window, fps, frameVariable, ease = {}) {
     const durationMs = window.endMs - window.startMs;
-    const easeInMs = Math.min(DEFAULT_EASE_IN_MS, durationMs / 2);
-    const easeOutMs = Math.min(DEFAULT_EASE_OUT_MS, Math.max(0, durationMs - easeInMs));
+    const easeInMs = Math.min(ease.easeInMs ?? DEFAULT_EASE_IN_MS, durationMs / 2);
+    const easeOutMs = Math.min(ease.easeOutMs ?? DEFAULT_EASE_OUT_MS, Math.max(0, durationMs - easeInMs));
     const easeOutStartMs = window.endMs - easeOutMs;
     const targetScale = formatNumber(window.scale);
     const delta = round6(window.scale - 1);
