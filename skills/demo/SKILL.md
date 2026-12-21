@@ -20,6 +20,8 @@ Before producing a demo from any recording:
 
 ## Workflow
 
+**Step 0 — Direction.** If the request says who the video is for or where it will run, call `spectra_demo action=direct direction={text:"<request>"}` first and pass the same `direction` to `polish-clip` / `polish-script`. It sets pacing targets, zoom timing, style and canvas for that audience and channel; see `Skill("spectra:video-design")`.
+
 ### Step 1 — Scan for active stretches
 
 ```

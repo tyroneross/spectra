@@ -1171,12 +1171,14 @@ export interface DemoPolishClipParams {
   out: string
   fps?: number
   spotlight?: DemoSpotlightOptions
+  direction?: DemoDirectionInput
 }
 
 export interface DemoPolishScriptParams {
   style?: 'cool' | 'warm' | 'bold'
   autoFocus?: boolean | { app?: string; title?: string }
   spotlight?: DemoSpotlightOptions
+  direction?: DemoDirectionInput
   action: 'polish-script'
   input: string
   script: DemoScript
@@ -1238,7 +1240,32 @@ export interface DemoStoryStatus {
   completedScenes: number; totalScenes: number; startedAt: string; result?: DemoStoryResult; error?: string
 }
 
+/** Mirrors src/direction/types.ts DirectionInput. */
+export interface DemoDirectionInput {
+  text?: string
+  audience?: 'developer' | 'enterprise' | 'investor' | 'smb' | 'consumer'
+  goal?: 'awareness' | 'evaluation' | 'conversion' | 'onboarding' | 'retention'
+  channel?: 'short-vertical' | 'paid-social' | 'linkedin' | 'product-hunt' | 'app-store' | 'website-hero' | 'youtube-demo' | 'youtube-tutorial' | 'docs' | 'sales-deck'
+  platform?: 'web' | 'macos' | 'ios' | 'watchos' | 'terminal'
+  durationSec?: number
+}
+
+/** Resolve audience / goal / channel into a direction profile; no rendering. */
+export interface DemoDirectParams {
+  action: 'direct'
+  direction: DemoDirectionInput
+  script?: DemoScript
+}
+
+/** `brief` and `profile` mirror src/direction/types.ts DirectionBrief / DirectionProfile. */
+export interface DemoDirectResult {
+  brief: Record<string, unknown>
+  profile: Record<string, unknown>
+  findings?: Array<Record<string, unknown>>
+}
+
 export type DemoParams =
+  | DemoDirectParams
   | DemoComposeParams
   | DemoComposeStatusParams
   | DemoScanParams
@@ -1250,6 +1277,7 @@ export type DemoParams =
   | DemoRunScriptParams
 
 export type DemoResult =
+  | DemoDirectResult
   | DemoStoryStatus
   | DemoScanResult
   | DemoPolishResult

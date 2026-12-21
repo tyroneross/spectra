@@ -47,6 +47,7 @@ export function timedZoomFilter(
   outW = DEFAULT_OUTPUT_WIDTH,
   outH = DEFAULT_OUTPUT_HEIGHT,
   fps = DEFAULT_OUTPUT_FPS,
+  ease: { easeInMs?: number; easeOutMs?: number } = {},
 ): string {
   assertNonNegativeFinite(totalMs, 'totalMs')
   assertPositiveInteger(srcW, 'srcW')
@@ -57,7 +58,7 @@ export function timedZoomFilter(
 
   const normalized = normalizeWindows(windows, totalMs)
   const zoomExpr = timedExpression(1, normalized, fps, 'n', (window) =>
-    timedScaleExpression(window, fps, 'n')
+    timedScaleExpression(window, fps, 'n', ease)
   )
   const cxExpr = timedExpression(0.5, normalized, fps, 'n', (window) => formatNumber(clamp(window.cx, 0, 1)))
   const cyExpr = timedExpression(0.5, normalized, fps, 'n', (window) => formatNumber(clamp(window.cy, 0, 1)))
@@ -162,10 +163,15 @@ function timedExpression(
   return expr
 }
 
-function timedScaleExpression(window: TimedZoomWindow, fps: number, frameVariable: string): string {
+function timedScaleExpression(
+  window: TimedZoomWindow,
+  fps: number,
+  frameVariable: string,
+  ease: { easeInMs?: number; easeOutMs?: number } = {},
+): string {
   const durationMs = window.endMs - window.startMs
-  const easeInMs = Math.min(DEFAULT_EASE_IN_MS, durationMs / 2)
-  const easeOutMs = Math.min(DEFAULT_EASE_OUT_MS, Math.max(0, durationMs - easeInMs))
+  const easeInMs = Math.min(ease.easeInMs ?? DEFAULT_EASE_IN_MS, durationMs / 2)
+  const easeOutMs = Math.min(ease.easeOutMs ?? DEFAULT_EASE_OUT_MS, Math.max(0, durationMs - easeInMs))
   const easeOutStartMs = window.endMs - easeOutMs
   const targetScale = formatNumber(window.scale)
   const delta = round6(window.scale - 1)

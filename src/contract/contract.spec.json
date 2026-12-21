@@ -1789,6 +1789,27 @@
         "members": [
           {
             "kind": "interface",
+            "typeName": "DemoDirectResult",
+            "properties": [
+              {
+                "name": "brief",
+                "optional": false,
+                "typeText": "Record<string, unknown>"
+              },
+              {
+                "name": "findings",
+                "optional": true,
+                "typeText": "Array<Record<string, unknown>>"
+              },
+              {
+                "name": "profile",
+                "optional": false,
+                "typeText": "Record<string, unknown>"
+              }
+            ]
+          },
+          {
+            "kind": "interface",
             "typeName": "DemoStoryStatus",
             "properties": [
               {
@@ -8719,5 +8740,5 @@
       ]
     }
   },
-  "hash": "26fafed315f032adc35766dc48ca3c56821656c69a4887f55c2fac56f5521e15"
+  "hash": "ded9189e1963954f4bde06d3317d3506cb0bc3e316ab4fcd4899c210f876e856"
 }

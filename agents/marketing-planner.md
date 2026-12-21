@@ -80,7 +80,9 @@ Use the least powerful operation that completes the current state.
 
 Resolve product, primary audience, trigger, current alternative, desired action, placement, viewer question, and success metric. Infer from evidence. If one missing decision changes the P0 concept or acceptance gate, ask one concise question and stop as `BLOCKED_MISSING_INPUT`; otherwise label the assumption and proceed.
 
-Exit: eight fields resolved.
+Run `spectra_demo action=direct direction={text, audience?, goal?, channel?}` with the resolved audience and placement. Record the returned profile in the campaign; its runtime, beat-length, hook, text and canvas targets are acceptance gates for STORYBOARD and AUDIT. If `brief.needsConfirmation` is true, treat each listed question as a labelled assumption.
+
+Exit: eight fields resolved and a direction profile recorded.
 
 ## 2. DIAGNOSE
 

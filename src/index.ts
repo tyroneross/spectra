@@ -203,3 +203,24 @@ export { composeStory, startStoryJob, getStoryStatus } from './pipeline/story.js
 export type { StoryResult, StoryStatus } from './pipeline/story.js'
 export { storySchema, storyTimeline } from './pipeline/story-schema.js'
 export type { Story, StoryInput, StoryScene } from './pipeline/story-schema.js'
+
+// Audience / goal / channel -> direction profile (pacing, zoom, style, canvas,
+// captions, audio targets) and a script lint against it. Pure, host-neutral.
+export {
+  detectBrief,
+  resolveDirection,
+  resolveDirectionFor,
+  lintScript,
+  CHANNEL_PROFILES,
+  AUDIENCE_PROFILES,
+  GOAL_PROFILES,
+} from './direction/index.js'
+export type {
+  Audience,
+  Goal,
+  Channel,
+  DirectionInput,
+  DirectionBrief,
+  DirectionProfile,
+  DirectionFinding,
+} from './direction/index.js'

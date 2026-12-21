@@ -85,6 +85,29 @@ Tight-Edit-vs-Breathe resolution: `references/pacing.md`.
 | Website hero | 48px (desktop) | 6–12/min | 15 | 130–150 WPM | Premium, confident |
 | Product Hunt | 56px | 15–25/min | 12 | 150–170 WPM | Authentic, founder-energy |
 
+## Direction first (deterministic)
+Before writing beats, resolve the direction in code instead of reading it off the tables:
+
+`spectra_demo action=direct direction={text:"<the brief in the user's words>"}`
+
+It detects audience, goal and channel from the text (or takes them as explicit
+`audience` / `goal` / `channel`) and returns one profile: canvas, fps, runtime and
+beat-length targets, hook deadline, zoom timing, `style`, spotlight, intro card,
+text limits, safe zone, music BPM and mix levels, story structure and CTA.
+- `brief.needsConfirmation: true` means a field was assumed or the brief was split.
+  State the assumption or ask the listed `questions` before rendering.
+- Pass `script` to the same call to get `findings`: beats too long or short for the
+  channel, text that cannot be read in its beat, too many words, a late hook, a
+  missing CTA, text where none is allowed. Fix the script until it returns none.
+- Pass the same `direction` to `polish-clip` / `polish-script`. It sets fps, style,
+  canvas, zoom timing, fades and intro card; an explicit option still wins. The
+  result's `direction.applied` shows what was used.
+- `profile.heuristics` lists the values that are judgment calls, not cited rules.
+  Override those freely; override cited rules only with a reason.
+
+The tables below stay the source for the rules; `src/direction/profiles.ts` is their
+typed copy and a test pins the two together.
+
 ## Route to Spectra for production
 Once the design choices are set, turn them into render parameters —
 `references/spectra-design-map.md` maps font-size/dwell/safe-zone to the caption
