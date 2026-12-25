@@ -24,6 +24,7 @@ const sourceSchema = z.discriminatedUnion('kind', [
     evidence: z.string().min(1), keepAudio: z.boolean().default(false), polish: capturePolishSchema.optional() }).strict(),
   z.object({ kind: z.literal('media'), input: localPathSchema, startMs: z.number().nonnegative().default(0),
     producer: z.string().min(1), sourcePath: localPathSchema.optional(), keepAudio: z.boolean().default(false) }).strict(),
+  z.object({ kind: z.literal('still'), input: localPathSchema, producer: z.string().min(1) }).strict(),
   z.object({ kind: z.literal('html'), entry: localPathSchema, seed: z.number().int().default(0), props: z.record(z.unknown()).default({}) }).strict(),
 ])
 export const storySchema = z.object({
@@ -39,6 +40,10 @@ export const storySchema = z.object({
   narration: z.array(z.object({ sceneId: z.string(), offsetMs: z.number().int().nonnegative().default(0),
     file: localPathSchema, text: z.string().min(1) }).strict()).max(256).default([]),
   music: localPathSchema.optional(),
+  duckMusic: z.boolean().optional(),
+  audioTargets: z.object({ musicDbfs: z.number().min(-60).max(-6), voiceoverDbfs: z.number().min(-30).max(-1) }).strict().optional(),
+  revisions: z.array(z.object({ path: localPathSchema, sha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict()).optional(),
+  cache: z.boolean().optional(),
   sfx: z.array(z.object({ atMs: z.number().int().nonnegative(), file: localPathSchema }).strict()).max(256).default([]),
 }).strict().superRefine((story, ctx) => {
   try {

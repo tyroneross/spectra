@@ -49,7 +49,7 @@ interface ScanFramesArgs {
 }
 
 interface ParsedArgs {
-  command: 'stdio' | 'daemon' | 'version' | 'help' | 'operation' | 'scan-frames' | 'storyline'
+  command: 'stdio' | 'daemon' | 'version' | 'help' | 'operation' | 'scan-frames' | 'storyline' | 'campaign'
   operation?: CoreApiOperation
   paramsJson?: string
   scanFrames?: ScanFramesArgs
@@ -109,6 +109,7 @@ function parseArgs(argv: string[]): ParsedArgs {
   if (head === '--help' || head === '-h' || head === 'help') return { command: 'help' }
   if (head === 'version' || head === '--version' || head === '-v') return { command: 'version' }
   if (head === 'daemon') return { command: 'daemon' }
+  if (head === 'campaign') return { command: 'campaign' }
   if (head === 'storyline') {
     return { command: 'storyline', storylineDirectory: rest.length === 2 && !rest[1].startsWith('-') ? rest[1] : undefined }
   }
@@ -129,6 +130,7 @@ Usage:
   spectra                       Start stdio MCP proxy (default; used by Claude Code)
   spectra daemon                Exec the GUI-session daemon (dist/daemon/server.js)
   spectra <operation> [json]    Forward a CoreApi operation to the running daemon
+  spectra campaign --help       Plan, produce, review and export a local campaign
   spectra scan-frames <input>   Pre-publish secret/privacy scan of a recording's frames
   spectra storyline <directory>  Open the default storyline editor's local server
   spectra version               Print { apiVersion, daemonVersion } from the contract
@@ -348,6 +350,10 @@ async function main(): Promise<void> {
     case 'scan-frames':
       process.exit(await runScanFrames(args.scanFrames))
       return
+    case 'campaign': {
+      const { campaignCli } = await import('../campaign/index.js')
+      return campaignCli(process.argv.slice(3))
+    }
     case 'storyline': {
       if (!args.storylineDirectory) {
         process.stderr.write('Usage: spectra storyline <campaign-directory>\n')

@@ -55,6 +55,32 @@ public struct HealthInfo: Codable, Sendable, Equatable {
         public let error: String?
     }
     public let windowServer: WindowServer
+    public struct Grant: Codable, Sendable, Equatable {
+        let permission: String
+        let state: String
+        let message: String?
+    }
+    public struct ServingBuild: Codable, Sendable, Equatable {
+        let launcherPath: String?
+    }
+    public let permissions: [Grant]?
+    public let servedBy: ServingBuild?
+
+    func recordingIssue(target: String, development: Bool) -> String? {
+        let target = target.lowercased()
+        guard !["http://", "https://", "sim:"].contains(where: target.hasPrefix) else { return nil }
+        guard aquaSession && windowServer.connected else { return "Sign in to a Mac desktop session and retry." }
+        let launcher = servedBy?.launcherPath ?? "Unknown launcher"
+        let state = permissions?.first { $0.permission == "screen-recording" }
+        var issues = [String]()
+        if state?.state != "granted" {
+            issues.append(state?.message ?? "Screen Recording is \(state?.state ?? "unknown"). Check Privacy & Security and retry.")
+        }
+        if !development && !launcher.hasSuffix("/Spectra.app/Contents/Helpers/spectra-daemon-launcher") {
+            issues.append("Use the recording service from the installed Spectra.app.")
+        }
+        return issues.isEmpty ? nil : (issues + [launcher]).joined(separator: " ")
+    }
 }
 
 private let kDaemonDownHint =
@@ -92,8 +118,8 @@ public actor DaemonClient {
     }
 
     /// Decode the `health` operation into `HealthInfo`.
-    public func health() async throws -> HealthInfo {
-        let data = try await call(operation: "health", params: [:])
+    public func health(includePermissions: Bool = false) async throws -> HealthInfo {
+        let data = try await call(operation: "health", params: includePermissions ? ["includePermissions": true] : [:])
         do {
             let info = try JSONDecoder().decode(HealthInfo.self, from: data)
             if info.apiVersion != Self.expectedApiVersion {

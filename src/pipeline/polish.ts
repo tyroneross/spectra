@@ -449,6 +449,7 @@ export async function polishScript(options: PolishScriptOptions): Promise<Polish
     const mixed = options.music || sfx.length > 0
       ? buildMixedAudioArgs({
           music: options.music,
+          duckMusic: true,
           sfx,
           base: options.voiceover
             ? { kind: 'voiceover', inputIndex: voiceoverIndex }
@@ -871,6 +872,10 @@ export type MixedAudioBase =
 export interface MixedAudioOptions {
   /** Music-bed file path. Starts at t=0, no gain applied. */
   music?: string
+  /** Duck music when a voiceover is present. */
+  duckMusic?: boolean
+  musicGain?: number
+  voiceGain?: number
   /** SFX cues; each `atMs` is on the source timeline and shifted by `delayMs` here. */
   sfx: SfxCue[]
   base: MixedAudioBase
@@ -913,12 +918,20 @@ export function buildMixedAudioArgs(opts: MixedAudioOptions): MixedAudioArgs {
     const src = opts.base.kind === 'source' ? '0:a' : `${opts.base.inputIndex}:a`
     chains.push(`[${src}]${delayMs > 0 ? `adelay=${delayMs}:all=1` : 'anull'}[abase]`)
     baseLabel = '[abase]'
+    if (opts.voiceGain !== undefined && opts.base.kind === 'voiceover') {
+      chains.push(`[abase]volume=${opts.voiceGain}dB[alevelled]`)
+      baseLabel = '[alevelled]'
+    }
   }
 
   let bedLabel: string | undefined
   if (opts.music) {
     inputArgs.push('-i', opts.music)
     bedLabel = `[${index}:a]`
+    if (opts.musicGain !== undefined) {
+      chains.push(`${bedLabel}volume=${opts.musicGain}dB[amusicgain]`)
+      bedLabel = '[amusicgain]'
+    }
     index += 1
   }
 
@@ -932,6 +945,13 @@ export function buildMixedAudioArgs(opts: MixedAudioOptions): MixedAudioArgs {
   if (sfxLabels.length > 1) {
     chains.push(`${sfxLabels.join('')}amix=inputs=${sfxLabels.length}:duration=longest:normalize=0[asfxmix]`)
     sfxLabel = '[asfxmix]'
+  }
+
+  if (bedLabel && baseLabel && opts.base.kind === 'voiceover' && opts.duckMusic === true) {
+    chains.push(`${baseLabel}asplit=2[avoiceduck][avoiceout]`)
+    chains.push(`${bedLabel}[avoiceduck]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=180[avoicebed]`)
+    baseLabel = '[avoiceout]'
+    bedLabel = '[avoicebed]'
   }
 
   if (bedLabel && sfxLabel) {

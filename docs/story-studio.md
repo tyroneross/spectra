@@ -81,7 +81,7 @@ HTML runs in an isolated temporary Chrome profile. A restricted HTTP server expo
 
 Optional `narration` entries are `{sceneId, offsetMs, file, text}`. Every clip's measured duration must fit the assigned scene without overlapping another narration clip. Captions use those measured spans unless a scene sets `caption`. Supply intentional narration through your existing voice workflow; the composer neither chooses a TTS vendor nor changes Spectra's voice.
 
-Optional `music` is an audio path; `sfx` is `[{atMs,file}]` on the master timeline. Existing Spectra mixing keeps audio pinned to video duration. Music ducks under SFX; music is not automatically ducked under voice, so pre-level it. Capture audio is muted by default. If narration exists it replaces source audio across the master; otherwise explicit `keepAudio` preserves it.
+Optional `music` is an audio path; `sfx` is `[{atMs,file}]` on the master timeline. Existing Spectra mixing keeps audio pinned to video duration. Music ducks under SFX and narration. Set `duckMusic` to false to turn off narration ducking. Capture audio is muted by default. If narration exists it replaces source audio across the master; otherwise explicit `keepAudio` preserves it.
 
 ## Render and review
 
@@ -94,7 +94,7 @@ spectra demo '{"action":"compose-status","outDir":"/absolute/new-output"}'
 
 Completed outputs: `master.mp4` (H.264/AAC), `story.json`, `captions.srt`, `manifest.json`, `poster.png`, `reviews/contact-sheet.png`, and six-frame `reviews/cut-N.png` strips around each cut. Source hashes/provenance and measured narration remain in the manifest. Keep the original source directories: the story snapshot references inputs and does not copy the full asset tree.
 
-Inspect encoded reviews and sound before sharing, repair the largest defects, and render a new version. Run `spectra scan-frames <master.mp4>` on captured content and resolve privacy findings. The manifest starts at `needs-review` with privacy scanning `not-run`: render completion proves media generation, not privacy approval, factual correctness or viewer comprehension.
+Inspect encoded reviews and sound before sharing, repair the largest defects, and render a new version. New renders attempt a sampled privacy scan and start at `needs-review`. Use [campaign production](campaign-production.md) to inspect the scan, mask a derived copy, review claims and approve the exact export.
 
 Video-production requests and FFmpeg rendering have no fixed tool/encoding deadline (timeout `0`). Script/capture duration controls media length; explicit cancellation and process failures still stop work. MCP idle cleanup pauses while a forwarded request is active. Short control calls and individual browser health/seek operations retain their separate failure detection. A host can impose its own MCP deadline; async compose/status keeps long renders independent of that caller limit.
 

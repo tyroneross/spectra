@@ -280,7 +280,13 @@ describe('dual-run corpus diff — replaying the recorded corpus against a live 
       // `redactLiveWindowList` is a no-op for every op except listWindows
       // under the swift-native comparison — see its doc comment.
       const actual = swiftNativeExpected ? redactLiveWindowList(normalizeEntry(replayed)) : normalizeEntry(replayed)
-      expect(actual.response).toEqual((swiftNativeExpected ?? entry).response)
+      const expected = structuredClone((swiftNativeExpected ?? entry).response)
+      // The local TypeScript service identifies the package being tested. Swift has its own build ID.
+      if (entry.operation === 'health' && !swiftNativeExpected && expected.ok) {
+        const pkg = JSON.parse(readFileSync(join(here, '../../../package.json'), 'utf8'))
+        ;(expected.result as { daemonVersion: string }).daemonVersion = pkg.version
+      }
+      expect(actual.response).toEqual(expected)
     })
   }
 })

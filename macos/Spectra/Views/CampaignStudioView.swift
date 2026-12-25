@@ -120,7 +120,9 @@ import CryptoKit
             #if DEBUG
             // The hidden normal scene must not restore owner files while the
             // isolated preview/test window is being created.
-            if ProcessInfo.processInfo.environment["SPECTRA_STUDIO_PREVIEW"] == "1" { return }
+            let environment = ProcessInfo.processInfo.environment
+            if environment["SPECTRA_STUDIO_PREVIEW"] == "1" || environment["XCTestConfigurationFilePath"] != nil
+                || environment["SPECTRA_SCREENSHOT"] != nil || NSClassFromString("XCTestCase") != nil { return }
             #endif
             if workspace.projectURL == nil && !lastProjectPath.isEmpty {
                 perform { try workspace.openProject(URL(fileURLWithPath: lastProjectPath)); loadSelection() }
@@ -366,7 +368,9 @@ import CryptoKit
                     Text("Render a story").font(.headline)
                     Text("Choose a Spectra story.json with scene sources and timing. Story beats above remain your editorial plan.").font(StudioText.body).foregroundStyle(.secondary)
                     Button("Choose story plan and render…") { chooseRender() }.disabled(production.isBusy || production.renderInProgress || recorder.activeSessionId != nil || preview)
-                    if production.renderState != "idle" {
+                    if production.renderState != "idle",
+                       let active = workspace.selected?.directory.resolvingSymlinksInPath().standardizedFileURL,
+                       production.renderOutputDirectory?.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL.path == active.path {
                         Text("Render: \(production.renderState.capitalized)").font(StudioText.body.weight(.medium))
                         if production.renderInProgress {
                             ProgressView(value: Double(production.renderCompletedScenes), total: Double(max(1, production.renderTotalScenes)))
@@ -374,7 +378,10 @@ import CryptoKit
                         }
                         Button("Check render status") { Task { await production.refreshRenderStatus() } }.disabled(production.isBusy)
                         if let url = production.renderVideoURL { Button("Preview rendered video") { NSWorkspace.shared.open(url) }; Text("Ready for human review").foregroundStyle(.secondary) }
-                        if let url = production.renderOutputDirectory { Button("Show render files") { NSWorkspace.shared.open(url) } }
+                        if let url = production.renderOutputDirectory {
+                            Button("Show render files") { NSWorkspace.shared.open(url) }
+                            if production.renderVideoURL != nil { StudioReviewPanel(directory: url).id(url) }
+                        }
                     }
                 }.padding(.top, 12)
             }
@@ -557,10 +564,72 @@ private struct StudioRecorderView: View {
             }
             if let recovery = recorder.recoveryError { Text("\(recovery.title)\n\(recovery.suggestion)").font(StudioText.body).foregroundStyle(.orange) }
             DisclosureGroup("Recording details", isExpanded: $showDiagnostics) {
-                Button("Refresh recording service") { Task { await recorder.checkDaemon() } }.disabled(recorder.recordingTransition)
+                Button("Recheck recording setup") { Task { await recorder.checkDaemon(); await recorder.checkCaptureReadiness() } }
+                    .disabled(recorder.recordingTransition || preview)
+                Button("Open Screen Recording settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") { NSWorkspace.shared.open(url) }
+                }.disabled(preview)
                 Text("Microphone access is requested when you start recording with voice enabled.").font(StudioText.support).foregroundStyle(.secondary)
             }
             Text("Record your actions, then stop to save the take.").font(StudioText.support).foregroundStyle(.secondary)
         }
+    }
+}
+
+struct StudioReviewPanel: View {
+    let directory: URL
+    @State private var review: StudioReview?
+
+    init(directory: URL, initialReview: StudioReview? = nil) {
+        self.directory = directory
+        _review = State(initialValue: initialReview)
+    }
+
+    @State private var error: String?
+    @State private var busy = false
+    @State private var playback = false
+    @State private var claims = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button("Load cuts and privacy review") { Task { await load() } }
+            if busy { ProgressView().controlSize(.small) }
+            if let error { Text(error).foregroundStyle(.orange) }
+            if let review {
+                Text("Privacy scan · \(review.scan?.verdict ?? "unavailable") · \(review.scan?.frameCount ?? 0) frames checked")
+                Text("Check the movie for private details the scan may have missed.").foregroundStyle(.secondary)
+                ForEach(review.issues, id: \.self) { Text($0).foregroundStyle(.orange) }
+                ForEach(review.scenes) { scene in
+                    VStack(alignment: .leading) {
+                        Text(scene.message).font(.headline)
+                        if let caption = scene.caption { Text(caption) }
+                        Button("Inspect frames at \(Double(scene.startMs) / 1000, specifier: "%.1f") s") {
+                            NSWorkspace.shared.open(URL(fileURLWithPath: scene.strip))
+                        }
+                    }
+                }
+                ForEach(review.claims) { claim in
+                    Text(claim.text).font(.headline)
+                    Text(claim.evidence.joined(separator: "\n")).textSelection(.enabled)
+                }
+                if review.approved {
+                    Label("Approved revision", systemImage: "checkmark.circle")
+                } else if review.issues.isEmpty {
+                    Toggle("I checked playback and privacy", isOn: $playback)
+                    Toggle("I verified the claims and evidence", isOn: $claims)
+                    Button("Approve this export") { Task { await load(approving: review.revision) } }
+                        .disabled(!claims || !playback)
+                }
+            }
+        }.disabled(busy).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func load(approving revision: String? = nil) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        review = nil; error = nil; playback = false; claims = false
+        do { review = try await StudioReview.load(directory: directory, approving: revision) }
+        catch { self.error = error.localizedDescription }
     }
 }

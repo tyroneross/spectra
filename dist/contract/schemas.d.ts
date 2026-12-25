@@ -561,6 +561,7 @@ export declare const recordCompositeParamsSchema: z.ZodObject<{
     sessionId?: string | undefined;
     caption?: string | undefined;
     spotlight?: "none" | "a" | "b" | undefined;
+    async?: boolean | undefined;
     titleA?: string | undefined;
     labelA?: string | undefined;
     titleB?: string | undefined;
@@ -569,7 +570,6 @@ export declare const recordCompositeParamsSchema: z.ZodObject<{
     cursor?: boolean | undefined;
     maxWidth?: number | undefined;
     crf?: number | undefined;
-    async?: boolean | undefined;
 }, {
     outPath: string;
     appA: string;
@@ -578,6 +578,7 @@ export declare const recordCompositeParamsSchema: z.ZodObject<{
     sessionId?: string | undefined;
     caption?: string | undefined;
     spotlight?: "none" | "a" | "b" | undefined;
+    async?: boolean | undefined;
     titleA?: string | undefined;
     labelA?: string | undefined;
     titleB?: string | undefined;
@@ -586,7 +587,6 @@ export declare const recordCompositeParamsSchema: z.ZodObject<{
     cursor?: boolean | undefined;
     maxWidth?: number | undefined;
     crf?: number | undefined;
-    async?: boolean | undefined;
 }>;
 export declare const getRecordingParamsSchema: z.ZodObject<{
     recordingId: z.ZodString;
@@ -716,12 +716,12 @@ export declare const libraryParamsSchema: z.ZodDiscriminatedUnion<"action", [z.Z
         steps: string[];
         step_count: number;
     } | undefined;
+    selector?: string | undefined;
     feature?: string | undefined;
     component?: string | undefined;
-    selector?: string | undefined;
-    deviceName?: string | undefined;
     tags?: string[] | undefined;
     starred?: boolean | undefined;
+    deviceName?: string | undefined;
     gitBranch?: string | undefined;
     gitCommit?: string | undefined;
 }, {
@@ -737,12 +737,12 @@ export declare const libraryParamsSchema: z.ZodDiscriminatedUnion<"action", [z.Z
         steps: string[];
         step_count: number;
     } | undefined;
+    selector?: string | undefined;
     feature?: string | undefined;
     component?: string | undefined;
-    selector?: string | undefined;
-    deviceName?: string | undefined;
     tags?: string[] | undefined;
     starred?: boolean | undefined;
+    deviceName?: string | undefined;
     gitBranch?: string | undefined;
     gitCommit?: string | undefined;
 }>, z.ZodObject<{
@@ -1154,6 +1154,7 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
     sessionId?: string | undefined;
     caption?: string | undefined;
     spotlight?: "none" | "a" | "b" | undefined;
+    async?: boolean | undefined;
     titleA?: string | undefined;
     labelA?: string | undefined;
     titleB?: string | undefined;
@@ -1162,7 +1163,6 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
     cursor?: boolean | undefined;
     maxWidth?: number | undefined;
     crf?: number | undefined;
-    async?: boolean | undefined;
 }, {
     action: "record-composite";
     outPath: string;
@@ -1172,6 +1172,7 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
     sessionId?: string | undefined;
     caption?: string | undefined;
     spotlight?: "none" | "a" | "b" | undefined;
+    async?: boolean | undefined;
     titleA?: string | undefined;
     labelA?: string | undefined;
     titleB?: string | undefined;
@@ -1180,7 +1181,6 @@ export declare const demoParamsSchema: z.ZodDiscriminatedUnion<"action", [z.ZodO
     cursor?: boolean | undefined;
     maxWidth?: number | undefined;
     crf?: number | undefined;
-    async?: boolean | undefined;
 }>, z.ZodObject<{
     action: z.ZodLiteral<"polish-clip">;
     style: z.ZodOptional<z.ZodEnum<["cool", "warm", "bold"]>>;
@@ -2455,6 +2455,7 @@ export declare const operationParamSchemas: {
         sessionId?: string | undefined;
         caption?: string | undefined;
         spotlight?: "none" | "a" | "b" | undefined;
+        async?: boolean | undefined;
         titleA?: string | undefined;
         labelA?: string | undefined;
         titleB?: string | undefined;
@@ -2463,7 +2464,6 @@ export declare const operationParamSchemas: {
         cursor?: boolean | undefined;
         maxWidth?: number | undefined;
         crf?: number | undefined;
-        async?: boolean | undefined;
     }, {
         outPath: string;
         appA: string;
@@ -2472,6 +2472,7 @@ export declare const operationParamSchemas: {
         sessionId?: string | undefined;
         caption?: string | undefined;
         spotlight?: "none" | "a" | "b" | undefined;
+        async?: boolean | undefined;
         titleA?: string | undefined;
         labelA?: string | undefined;
         titleB?: string | undefined;
@@ -2480,7 +2481,6 @@ export declare const operationParamSchemas: {
         cursor?: boolean | undefined;
         maxWidth?: number | undefined;
         crf?: number | undefined;
-        async?: boolean | undefined;
     }>;
     getRecording: z.ZodObject<{
         recordingId: z.ZodString;
@@ -2610,12 +2610,12 @@ export declare const operationParamSchemas: {
             steps: string[];
             step_count: number;
         } | undefined;
+        selector?: string | undefined;
         feature?: string | undefined;
         component?: string | undefined;
-        selector?: string | undefined;
-        deviceName?: string | undefined;
         tags?: string[] | undefined;
         starred?: boolean | undefined;
+        deviceName?: string | undefined;
         gitBranch?: string | undefined;
         gitCommit?: string | undefined;
     }, {
@@ -2631,12 +2631,12 @@ export declare const operationParamSchemas: {
             steps: string[];
             step_count: number;
         } | undefined;
+        selector?: string | undefined;
         feature?: string | undefined;
         component?: string | undefined;
-        selector?: string | undefined;
-        deviceName?: string | undefined;
         tags?: string[] | undefined;
         starred?: boolean | undefined;
+        deviceName?: string | undefined;
         gitBranch?: string | undefined;
         gitCommit?: string | undefined;
     }>, z.ZodObject<{
@@ -3017,6 +3017,7 @@ export declare const operationParamSchemas: {
         sessionId?: string | undefined;
         caption?: string | undefined;
         spotlight?: "none" | "a" | "b" | undefined;
+        async?: boolean | undefined;
         titleA?: string | undefined;
         labelA?: string | undefined;
         titleB?: string | undefined;
@@ -3025,7 +3026,6 @@ export declare const operationParamSchemas: {
         cursor?: boolean | undefined;
         maxWidth?: number | undefined;
         crf?: number | undefined;
-        async?: boolean | undefined;
     }, {
         action: "record-composite";
         outPath: string;
@@ -3035,6 +3035,7 @@ export declare const operationParamSchemas: {
         sessionId?: string | undefined;
         caption?: string | undefined;
         spotlight?: "none" | "a" | "b" | undefined;
+        async?: boolean | undefined;
         titleA?: string | undefined;
         labelA?: string | undefined;
         titleB?: string | undefined;
@@ -3043,7 +3044,6 @@ export declare const operationParamSchemas: {
         cursor?: boolean | undefined;
         maxWidth?: number | undefined;
         crf?: number | undefined;
-        async?: boolean | undefined;
     }>, z.ZodObject<{
         action: z.ZodLiteral<"polish-clip">;
         style: z.ZodOptional<z.ZodEnum<["cool", "warm", "bold"]>>;

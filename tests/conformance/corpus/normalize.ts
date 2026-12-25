@@ -181,6 +181,7 @@ export function normalize(value: unknown, key?: string): unknown {
     return '<TIMESTAMP>'
   }
   if (key && HOST_SPECIFIC_NUMBER_KEYS.has(key) && typeof value === 'number') return '<PID>'
+  if (key === 'distRoot' && typeof value === 'string' && looksLikeAbsolutePath(value)) return '<PATH>'
   if (key && PATH_KEYS.has(key) && typeof value === 'string') return normalizePathValue(value)
   if (typeof value === 'string' && looksLikeAbsolutePath(value)) return normalizePathValue(value)
   if (typeof value === 'string' && key && EMBEDDED_DURATION_TEXT_KEYS.has(key)) {

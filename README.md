@@ -268,14 +268,15 @@ Turn a raw screen recording into a polished, shareable demo clip. Applies a spot
 
 | Param | Type | Required | Description |
 |-------|------|:--------:|-------------|
-| `action` | enum | yes | `scan`, `polish-clip`, `polish-script`, `run-script`, `auto-ramp` |
+| `action` | enum | yes | `scan`, `polish`, `polish-clip`, `polish-script`, `run-script`, `auto-ramp` |
 | `input` | string | | Source recording path (for `scan`) |
 | `spec` | object | | Polish spec: `canvas`, `segments[]` (each `input`, `startSec`, `durationSec`, `focal`, `caption`) |
 
 **Actions:**
 - **`scan`** — scene-change analysis of a recording: per-minute activity + contiguous active ranges, so you can pick the segments worth showing.
 - **`polish-clip`** — polish a single segment: spotlight focus, optional zoom, optional lower-third caption.
-- **`polish-script`** — polish multiple segments and merge them into one mp4, each with its own numbered lower-third caption (the multi-scene captioned-walkthrough format).
+- **`polish-script`** — apply timed beats to one input recording.
+- **`polish`** — merge an ordered list of video segments. For stills, an outro and per-beat focus, see [campaign production](docs/campaign-production.md).
 - **`run-script`** — drive a live browser via CDP through scripted demo beats (search/click/navigate/scroll/hold) while capturing.
 - **`auto-ramp`** — derive zoom ramps automatically from scene detection when explicit click telemetry is absent.
 
@@ -742,6 +743,8 @@ Primary Codex surface:
 Install the package from this package root using your current Codex plugin install flow. The Codex package is additive only: Claude-specific hooks, slash commands, and agent wiring remain unchanged for Claude Code.
 
 ## Hybrid story studio
+
+Use [campaign production](docs/campaign-production.md) to check recording readiness, refresh screenshots, assemble clips and approve channel versions with `spectra campaign`.
 
 Combine real app captures with generated HTML motion scenes or imported renders, using one frame clock for narration, captions and sound. Claude, Codex and other agents use the same async `spectra_demo` compose/status actions or `spectra demo` CLI. Existing app capture, polish styles, spotlight, zoom and voice/audio workflows remain available. See [story studio](docs/story-studio.md), [story-builder skill](skills/story-builder/SKILL.md) and [runnable example](examples/hybrid-story/render.mjs).
 

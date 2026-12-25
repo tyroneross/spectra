@@ -38,6 +38,17 @@ enum ScreenshotHarness {
         let outDir = URL(fileURLWithPath: dirPath)
         try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 
+        if let file = ProcessInfo.processInfo.environment["SPECTRA_REVIEW_SNAPSHOT"] {
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: file)),
+                  let review = try? JSONDecoder().decode(StudioReview.self, from: data) else { exit(1) }
+            for width in [320, 560] {
+                let panel = StudioReviewPanel(directory: outDir, initialReview: review)
+                    .padding().frame(width: CGFloat(width))
+                render(panel, name: "review-\(width)", dir: outDir, dark: true)
+                render(panel.environment(\.dynamicTypeSize, .accessibility5), name: "review-large-\(width)", dir: outDir, dark: false)
+            }
+            exit(0)
+        }
         let populated = SpectraViewModel.previewPopulated()
         let firstRun = SpectraViewModel.previewFirstRun()
         if ProcessInfo.processInfo.environment["SPECTRA_SCREENSHOT_RECORDING_ONLY"] == "1" {

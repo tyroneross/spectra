@@ -107,3 +107,7 @@ Caption rules:
 ## Hybrid stories
 
 For generated-from-scratch scenes or a storyline mixing captured app footage and explanations, use `story-builder`. It composes offline seekable HTML and imported renders with real captures, preserving this finishing workflow on one master clock. See [story studio](../../docs/story-studio.md).
+
+## Campaign production
+
+For multiple recordings, stills, channel variants or local distribution, follow [campaign production](../../docs/campaign-production.md). Preview with `spectra campaign compile` or `assemble`. Show the output, cuts and privacy findings to the reviewer. Leave approval and playback attestations to the human reviewer. Preview local placements before applying an authorized replacement.

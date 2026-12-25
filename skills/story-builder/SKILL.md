@@ -47,3 +47,7 @@ Optional `pages` retains ordered `{id,title,sections:[{id,level,heading,body}]}`
 HTML runs in a fresh Chrome profile with restricted local assets and blocked network. Only trusted authored content is supported; this is not a hostile-code sandbox. Never access credentials or reuse a personal browser profile. No Keychain or service connection is required for composition.
 
 Outputs retain a validated story snapshot, input hashes, source provenance and references. Keep the original scene folders and captured inputs alongside the bundle; the snapshot does not copy every source asset. On daemon restart unfinished jobs become interrupted; retry in a new directory. Existing results are never overwritten.
+
+## Campaign production
+
+For multiple recordings, stills, channel variants or local distribution, follow [campaign production](../../docs/campaign-production.md). Preview with `spectra campaign compile` or `assemble`. Show the output, cuts and privacy findings to the reviewer. Leave approval and playback attestations to the human reviewer. Preview local placements before applying an authorized replacement.

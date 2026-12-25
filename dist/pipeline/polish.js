@@ -293,6 +293,7 @@ export async function polishScript(options) {
         const mixed = options.music || sfx.length > 0
             ? buildMixedAudioArgs({
                 music: options.music,
+                duckMusic: true,
                 sfx,
                 base: options.voiceover
                     ? { kind: 'voiceover', inputIndex: voiceoverIndex }
@@ -625,11 +626,19 @@ export function buildMixedAudioArgs(opts) {
         const src = opts.base.kind === 'source' ? '0:a' : `${opts.base.inputIndex}:a`;
         chains.push(`[${src}]${delayMs > 0 ? `adelay=${delayMs}:all=1` : 'anull'}[abase]`);
         baseLabel = '[abase]';
+        if (opts.voiceGain !== undefined && opts.base.kind === 'voiceover') {
+            chains.push(`[abase]volume=${opts.voiceGain}dB[alevelled]`);
+            baseLabel = '[alevelled]';
+        }
     }
     let bedLabel;
     if (opts.music) {
         inputArgs.push('-i', opts.music);
         bedLabel = `[${index}:a]`;
+        if (opts.musicGain !== undefined) {
+            chains.push(`${bedLabel}volume=${opts.musicGain}dB[amusicgain]`);
+            bedLabel = '[amusicgain]';
+        }
         index += 1;
     }
     const sfxLabels = opts.sfx.map((cue, i) => {
@@ -642,6 +651,12 @@ export function buildMixedAudioArgs(opts) {
     if (sfxLabels.length > 1) {
         chains.push(`${sfxLabels.join('')}amix=inputs=${sfxLabels.length}:duration=longest:normalize=0[asfxmix]`);
         sfxLabel = '[asfxmix]';
+    }
+    if (bedLabel && baseLabel && opts.base.kind === 'voiceover' && opts.duckMusic === true) {
+        chains.push(`${baseLabel}asplit=2[avoiceduck][avoiceout]`);
+        chains.push(`${bedLabel}[avoiceduck]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=180[avoicebed]`);
+        baseLabel = '[avoiceout]';
+        bedLabel = '[avoicebed]';
     }
     if (bedLabel && sfxLabel) {
         chains.push(`${sfxLabel}asplit=2[aduck][asfxout]`);

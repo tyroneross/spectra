@@ -106,6 +106,15 @@ final class DaemonClientTests: XCTestCase {
         XCTAssertEqual(info.daemonVersion, "0.3.2")
     }
 
+    func testRecordingPreflightUsesTheRequestedSurface() throws {
+        let data = Data(#"{"ok":true,"apiVersion":2,"daemonVersion":"0.3.2-swift-g2","pid":1,"aquaSession":true,"windowServer":{"connected":true},"permissions":[{"permission":"screen-recording","state":"denied"}],"servedBy":{"launcherPath":"/tmp/launcher"}}"#.utf8)
+        let health = try JSONDecoder().decode(HealthInfo.self, from: data)
+        XCTAssertNil(health.recordingIssue(target: "https://example.test", development: false))
+        XCTAssertTrue(health.recordingIssue(target: "Finder", development: false)?.contains("denied") == true)
+        XCTAssertTrue(health.recordingIssue(target: "Finder", development: false)?.contains("installed Spectra.app") == true)
+        XCTAssertFalse(health.recordingIssue(target: "Finder", development: true)?.contains("installed Spectra.app") == true)
+    }
+
     func test_healthInfo_decodes() throws {
         let json = #"{"ok":true,"apiVersion":2,"daemonVersion":"0.3.2","pid":123,"aquaSession":true,"windowServer":{"connected":true}}"#.data(using: .utf8)!
         let info = try JSONDecoder().decode(HealthInfo.self, from: json)

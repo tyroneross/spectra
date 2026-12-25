@@ -206,6 +206,10 @@ export type MixedAudioBase = {
 export interface MixedAudioOptions {
     /** Music-bed file path. Starts at t=0, no gain applied. */
     music?: string;
+    /** Duck music when a voiceover is present. */
+    duckMusic?: boolean;
+    musicGain?: number;
+    voiceGain?: number;
     /** SFX cues; each `atMs` is on the source timeline and shifted by `delayMs` here. */
     sfx: SfxCue[];
     base: MixedAudioBase;

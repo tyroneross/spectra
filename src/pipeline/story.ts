@@ -9,6 +9,9 @@ import { storySchema, storyTimeline, localPathSchema, type Story, type StoryInpu
 import { renderHtmlFrames } from './html-render.js'
 import { storyReviews } from './story-review.js'
 import { ffmpeg, probe, regularFile, runProcess } from './story-process.js'
+import { SceneCache } from './scene-cache.js'
+import { sceneFiles } from '../campaign/dependencies.js'
+import { scanMaster } from '../campaign/review.js'
 
 export interface StoryResult {
   outPath: string; manifestPath: string; captionsPath: string; contactSheet: string;
@@ -20,6 +23,11 @@ export interface StoryStatus {
 }
 const jobs = new Map<string, { controller: AbortController; task: Promise<StoryResult> }>()
 const hash = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
+async function fileHash(file: string) {
+  const digest = createHash('sha256')
+  for await (const chunk of createReadStream(file)) digest.update(chunk)
+  return digest.digest('hex')
+}
 async function saveStatus(status: StoryStatus) {
   const path = join(status.outDir, 'status.json')
   await writeFile(path + '.tmp', JSON.stringify(status, null, 2))
@@ -95,10 +103,12 @@ async function renderStory(story: Story, outDir: string, signal: AbortSignal, pr
     const measureFile = async (file: string) => {
       await regularFile(file)
       if (!sourceHashes.has(file)) {
-        const digest = createHash('sha256')
-        for await (const chunk of createReadStream(file)) digest.update(chunk)
-        sourceHashes.set(file, digest.digest('hex'))
+        sourceHashes.set(file, await fileHash(file))
       }
+    }
+    for (const revision of story.revisions ?? []) {
+      await measureFile(revision.path)
+      if (sourceHashes.get(revision.path) !== revision.sha256) throw Error('Source changed since compile. Refresh the plan.')
     }
     // Validate and measure every audio clip before spending time on video rendering.
     const narration = [] as Array<{ sceneId: string; file: string; text: string; startMs: number; durationMs: number }>
@@ -121,49 +131,68 @@ async function renderStory(story: Story, outDir: string, signal: AbortSignal, pr
     const mediaInfo = new Map<string, Awaited<ReturnType<typeof probe>>>()
     for (const scene of timeline) {
       const source = scene.source
-      if (source.kind === 'html') { await measureFile(source.entry); continue }
+      if (source.kind === 'html') {
+        await measureFile(source.entry)
+        // Existing stories can reference broad directories. Render those as
+        // before, but withhold sign-off if the dependencies cannot be checked.
+        const files = await sceneFiles(source.entry).catch(() => [])
+        for (const path of files) await measureFile(path)
+        continue
+      }
       await measureFile(source.input)
       if (source.kind === 'media' && source.sourcePath) await measureFile(source.sourcePath)
-      const info = await probe(source.input, signal)
+      const info = source.kind === 'still' ? await probeStill(source.input, signal) : await probe(source.input, signal)
       if (!info.width) throw new Error(`Scene requires a video: ${scene.id}`)
-      if (source.startMs / 1000 + scene.frames / story.fps > info.videoDuration + 0.001) throw new Error(`Source is shorter than scene: ${scene.id}`)
+      if (source.kind !== 'still' && source.startMs / 1000 + scene.frames / story.fps > info.videoDuration + 0.001) throw new Error(`Source is shorter than scene: ${scene.id}`)
       mediaInfo.set(scene.id, info)
     }
+    const cache = story.cache ? await SceneCache.create(outDir, signal).catch(() => undefined) : undefined
     const clips: string[] = []
     const manifestScenes = []
     for (const [i, scene] of timeline.entries()) {
       signal.throwIfAborted()
       const clip = join(temp, `scene-${i}.mp4`)
       const source = scene.source
-      let input: string, start = 0, hasAudio = false
-      let info = mediaInfo.get(scene.id)
-      if (source.kind === 'html') {
-        const frameDir = join(temp, `frames-${i}`)
-        await renderHtmlFrames({ entry: source.entry, seed: source.seed, props: source.props, ...story.canvas, fps: story.fps, frames: scene.frames, frameDir, signal })
-        input = join(frameDir, '%06d.png')
-      } else {
-        input = source.input; start = source.startMs / 1000; hasAudio = source.keepAudio && info!.audio
-        if (source.kind === 'capture' && source.polish) {
-          // Trim before polish so its beat clock starts at this scene's zero.
-          const raw = join(temp, `raw-${i}.mp4`)
-          await ffmpeg(['-ss', String(start), '-i', input, '-t', String(scene.frames / story.fps), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', ...(hasAudio ? ['-c:a', 'aac'] : ['-an']), raw], signal)
-          input = join(temp, `polish-${i}.mp4`)
-          await polishScript({ input: raw, outPath: input, script: source.polish.script, style: source.polish.style, spotlight: source.polish.spotlight, fps: story.fps, signal })
-          signal.throwIfAborted()
-          start = 0; info = await probe(input, signal)
+      const cacheKey = cache && source.kind !== 'html' && !(source.kind === 'capture' && source.polish)
+        ? cache.key({ source, digest: sourceHashes.get(source.input), sourcePathDigest: source.kind === 'media' && source.sourcePath ? sourceHashes.get(source.sourcePath) : undefined, canvas: story.canvas, fps: story.fps, frames: scene.frames }) : undefined
+      const cacheHit = !!(cacheKey && await cache!.restore(cacheKey, clip, { width, height, frames: scene.frames }, signal))
+      if (!cacheHit) {
+        let input: string, start = 0, hasAudio = false
+        let info = mediaInfo.get(scene.id)
+        if (source.kind === 'html') {
+          const frameDir = join(temp, `frames-${i}`)
+          await renderHtmlFrames({ entry: source.entry, seed: source.seed, props: source.props, ...story.canvas, fps: story.fps, frames: scene.frames, frameDir, signal })
+          input = join(frameDir, '%06d.png')
+        } else {
+          input = source.input; start = source.kind === 'still' ? 0 : source.startMs / 1000; hasAudio = source.kind !== 'still' && source.keepAudio && info!.audio
+          if (source.kind === 'capture' && source.polish) {
+            // Trim before polish so its beat clock starts at this scene's zero.
+            const raw = join(temp, `raw-${i}.mp4`)
+            await ffmpeg(['-ss', String(start), '-i', input, '-t', String(scene.frames / story.fps), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', ...(hasAudio ? ['-c:a', 'aac'] : ['-an']), raw], signal)
+            input = join(temp, `polish-${i}.mp4`)
+            await polishScript({ input: raw, outPath: input, script: source.polish.script, style: source.polish.style, spotlight: source.polish.spotlight, fps: story.fps, signal })
+            signal.throwIfAborted()
+            start = 0; info = await probe(input, signal)
+          }
         }
+        const inputs = source.kind === 'html'
+          ? ['-framerate', String(story.fps), '-i', input]
+          : source.kind === 'still' ? ['-loop', '1', '-framerate', String(story.fps), '-protocol_whitelist', 'file,pipe', '-i', input]
+          : ['-ss', String(start), '-protocol_whitelist', 'file,pipe', '-i', input]
+        if (!hasAudio) inputs.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo')
+        await ffmpeg([...inputs, '-map', '0:v:0', '-map', hasAudio ? '0:a:0' : '1:a:0',
+          '-vf', `fps=${story.fps},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1`,
+          '-frames:v', String(scene.frames), '-t', String(scene.frames / story.fps), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-af', `apad,atrim=end=${scene.frames / story.fps}`, clip], signal)
       }
-      const inputs = source.kind === 'html'
-        ? ['-framerate', String(story.fps), '-i', input]
-        : ['-ss', String(start), '-protocol_whitelist', 'file,pipe', '-i', input]
-      if (!hasAudio) inputs.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo')
-      await ffmpeg([...inputs, '-map', '0:v:0', '-map', hasAudio ? '0:a:0' : '1:a:0',
-        '-vf', `fps=${story.fps},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1`,
-        '-frames:v', String(scene.frames), '-t', String(scene.frames / story.fps), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-af', `apad,atrim=end=${scene.frames / story.fps}`, clip], signal)
+      if (cacheKey && source.kind !== 'html') {
+        if (await fileHash(source.input) !== sourceHashes.get(source.input)) throw new Error(`Scene source changed during rendering: ${scene.id}`)
+        if (!cacheHit) await cache!.store(cacheKey, clip).catch(() => {})
+      }
+      const info = mediaInfo.get(scene.id)
       clips.push(clip)
       manifestScenes.push({ id: scene.id, keyMessage: scene.keyMessage, claimIds: scene.claimIds, startFrame: scene.startFrame, frames: scene.frames,
         startMs: scene.startMs, endMs: scene.endMs, source, sourceSha256: sourceHashes.get(source.kind === 'html' ? source.entry : source.input),
-        provenance: source.kind === 'capture' ? 'captured' : 'illustration',
+        cacheHit, provenance: source.kind === 'capture' ? 'captured' : 'illustration',
         letterboxed: info ? info.width * height !== info.height * width : false })
       await progress(i + 1)
     }
@@ -180,7 +209,19 @@ async function renderStory(story: Story, outDir: string, signal: AbortSignal, pr
     }
     const master = join(outDir, 'master.mp4')
     const inputs = ['-i', silentMaster, ...(voiceover ? ['-i', voiceover] : [])]
-    const mix = buildMixedAudioArgs({ base: voiceover ? { kind: 'voiceover', inputIndex: 1 } : { kind: 'source' }, nextInputIndex: voiceover ? 2 : 1, videoDurationSec: duration, music: story.music, sfx: story.sfx })
+    const gain = async (input:string|undefined, target:number|undefined) => {
+      if (!input || target === undefined) return undefined
+      const stats = await ffmpeg(['-i',input,'-vn','-af','astats=metadata=1:reset=0,ametadata=print:key=lavfi.astats.Overall.Peak_level:file=-','-f','null','-'],signal)
+      const level = stats.trim().split('=').at(-1)
+      if (level === '-inf') return 0
+      const peak = Number(level)
+      if (peak === -Infinity) return 0
+      if (!Number.isFinite(peak)) throw Error('Unable to measure audio peak.')
+      return Math.min(24, target - peak)
+    }
+    const musicGain = await gain(story.music, story.audioTargets?.musicDbfs)
+    const voiceGain = await gain(voiceover, story.audioTargets?.voiceoverDbfs)
+    const mix = buildMixedAudioArgs({ musicGain,voiceGain,base: voiceover ? { kind: 'voiceover', inputIndex: 1 } : { kind: 'source' }, nextInputIndex: voiceover ? 2 : 1, videoDurationSec: duration, music: story.music, sfx: story.sfx, duckMusic: story.duckMusic !== false })
     await ffmpeg([...inputs, ...mix.inputArgs, '-filter_complex', mix.filter, '-map', '0:v:0', ...mix.mapArgs, '-c:v', 'copy', ...mix.codecArgs, '-movflags', '+faststart', master], signal)
     const encoded = JSON.parse(await runProcess('ffprobe', ['-v', 'error', '-count_frames', '-show_streams', '-of', 'json', master], signal)) as { streams: Array<{ codec_type: string; nb_read_frames: string }> }
     const encodedFrames = Number(encoded.streams.find(s => s.codec_type === 'video')?.nb_read_frames)
@@ -195,10 +236,21 @@ async function renderStory(story: Story, outDir: string, signal: AbortSignal, pr
     const reviews = await storyReviews(master, outDir, temp, story.fps, timeline, signal)
     const manifestPath = join(outDir, 'manifest.json')
     const result: StoryResult = { outPath: master, manifestPath, captionsPath, ...reviews, width, height, fps: story.fps, frames, durationMs: frames * 1000 / story.fps }
+    let scan: Awaited<ReturnType<typeof scanMaster>> | { verdict: 'unavailable'; error: string }
+    try { scan = await scanMaster(outDir, 1, signal) } catch { scan = { verdict: 'unavailable', error: 'Privacy scan failed.' } }
+    signal.throwIfAborted()
     await writeFile(manifestPath, JSON.stringify({ schemaVersion: 1, storyId: story.id, title: story.title, storySha256: hash(JSON.stringify(story)), ...result,
       scenes: manifestScenes, claims: story.claims, narration, inputHashes: Object.fromEntries(sourceHashes),
-      review: { status: 'needs-review', privacyScan: 'not-run', note: 'Inspect contact sheet, cut strips, captions and capture privacy before sharing. Illustration is not proof of live app behavior.' },
-      audioPolicy: 'Source audio muted unless keepAudio; narration replaces source audio; music and SFX mix on master time. Pre-level music beneath voice.' }, null, 2))
+      review: { status: 'needs-review', privacyScan: scan.verdict, scan, note: 'Inspect contact sheet, cut strips, captions and capture privacy before sharing. Illustration is not proof of live app behavior.' },
+      audioMix: {musicGain,voiceGain,duckMusic:!!(voiceover && story.music && story.duckMusic !== false)},
+      audioPolicy: 'Source audio muted unless keepAudio; narration replaces source audio; music and SFX mix on master time; narration ducks music unless disabled.' }, null, 2))
     return result
   } finally { await rm(temp, { recursive: true, force: true, maxRetries: 3 }) }
+}
+
+async function probeStill(path: string, signal: AbortSignal): Promise<Awaited<ReturnType<typeof probe>>> {
+  const raw = await runProcess('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file,pipe', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', path], signal)
+  const stream = (JSON.parse(raw) as { streams: Array<{ width?: number; height?: number }> }).streams[0]
+  if (!stream?.width || !stream.height) throw new Error('Still image has no video stream')
+  return { width: stream.width, height: stream.height, duration: 0, videoDuration: 0, audio: false }
 }

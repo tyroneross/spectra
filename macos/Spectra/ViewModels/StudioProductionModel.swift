@@ -331,3 +331,53 @@ final class StudioProductionModel {
         NSError(domain: "Spectra.StudioProduction", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
     }
 }
+
+/// The renderer and review CLI use the same local files and revision checks.
+struct StudioReview: Decodable, Sendable {
+    struct Scene: Decodable, Identifiable, Sendable {
+        let id, message, strip: String
+        let startMs: Int
+        let caption: String?
+    }
+    struct Claim: Decodable, Identifiable, Sendable {
+        let id, text: String
+        let evidence: [String]
+    }
+    struct Scan: Decodable, Sendable {
+        let verdict: String
+        let frameCount: Int?
+    }
+    let revision: String
+    let approved: Bool
+    let issues: [String]
+    let scenes: [Scene]
+    let claims: [Claim]
+    let scan: Scan?
+
+    static func load(directory: URL, approving revision: String? = nil) async throws -> Self {
+        let node = try LaunchAgentManager.resolveNodePath()
+        let cli = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".spectra/dist/cli/index.js")
+        var request: [String: Any] = ["outDir": directory.path]
+        if let revision {
+            request["revision"] = revision
+            request["reviewer"] = NSUserName()
+            request["approve"] = true
+            request["claimsChecked"] = true
+            request["playbackChecked"] = true
+        }
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
+        let result = try await DraftProcess().run(
+            executable: URL(fileURLWithPath: node),
+            arguments: [cli.path, "campaign", revision == nil ? "review" : "decide", json],
+            input: "", directory: FileManager.default.temporaryDirectory,
+            environment: ["HOME": NSHomeDirectory(), "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"])
+        guard result.status == 0 else {
+            struct Failure: Decodable { let error: String }
+            let message = try? JSONDecoder().decode(Failure.self, from: Data(result.error.utf8)).error
+            throw NSError(domain: "Spectra.Review", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: message ?? "Review failed. Check the installed Spectra CLI and reload the render."
+            ])
+        }
+        return try JSONDecoder().decode(Self.self, from: Data(result.output.utf8))
+    }
+}

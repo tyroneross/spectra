@@ -360,6 +360,18 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             keepAudio?: boolean | undefined;
             sourcePath?: string | undefined;
         }>, z.ZodObject<{
+            kind: z.ZodLiteral<"still">;
+            input: z.ZodEffects<z.ZodString, string, string>;
+            producer: z.ZodString;
+        }, "strict", z.ZodTypeAny, {
+            input: string;
+            kind: "still";
+            producer: string;
+        }, {
+            input: string;
+            kind: "still";
+            producer: string;
+        }>, z.ZodObject<{
             kind: z.ZodLiteral<"html">;
             entry: z.ZodEffects<z.ZodString, string, string>;
             seed: z.ZodDefault<z.ZodNumber>;
@@ -421,6 +433,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             producer: string;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed: number;
@@ -475,6 +491,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             keepAudio?: boolean | undefined;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed?: number | undefined;
@@ -501,6 +521,28 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
         offsetMs?: number | undefined;
     }>, "many">>;
     music: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    duckMusic: z.ZodOptional<z.ZodBoolean>;
+    audioTargets: z.ZodOptional<z.ZodObject<{
+        musicDbfs: z.ZodNumber;
+        voiceoverDbfs: z.ZodNumber;
+    }, "strict", z.ZodTypeAny, {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    }, {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    }>>;
+    revisions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        path: z.ZodEffects<z.ZodString, string, string>;
+        sha256: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+        path: string;
+        sha256: string;
+    }, {
+        path: string;
+        sha256: string;
+    }>, "many">>;
+    cache: z.ZodOptional<z.ZodBoolean>;
     sfx: z.ZodDefault<z.ZodArray<z.ZodObject<{
         atMs: z.ZodNumber;
         file: z.ZodEffects<z.ZodString, string, string>;
@@ -578,6 +620,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             producer: string;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed: number;
@@ -592,6 +638,16 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
         atMs: number;
     }[];
     music?: string | undefined;
+    duckMusic?: boolean | undefined;
+    audioTargets?: {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    } | undefined;
+    revisions?: {
+        path: string;
+        sha256: string;
+    }[] | undefined;
+    cache?: boolean | undefined;
 }, {
     id: string;
     title: string;
@@ -646,6 +702,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             keepAudio?: boolean | undefined;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed?: number | undefined;
@@ -669,6 +729,16 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
         evidence?: string[] | undefined;
     }[] | undefined;
     music?: string | undefined;
+    duckMusic?: boolean | undefined;
+    audioTargets?: {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    } | undefined;
+    revisions?: {
+        path: string;
+        sha256: string;
+    }[] | undefined;
+    cache?: boolean | undefined;
     sfx?: {
         file: string;
         atMs: number;
@@ -740,6 +810,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             producer: string;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed: number;
@@ -754,6 +828,16 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
         atMs: number;
     }[];
     music?: string | undefined;
+    duckMusic?: boolean | undefined;
+    audioTargets?: {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    } | undefined;
+    revisions?: {
+        path: string;
+        sha256: string;
+    }[] | undefined;
+    cache?: boolean | undefined;
 }, {
     id: string;
     title: string;
@@ -808,6 +892,10 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
             keepAudio?: boolean | undefined;
             sourcePath?: string | undefined;
         } | {
+            input: string;
+            kind: "still";
+            producer: string;
+        } | {
             entry: string;
             kind: "html";
             seed?: number | undefined;
@@ -831,6 +919,16 @@ export declare const storySchema: z.ZodEffects<z.ZodObject<{
         evidence?: string[] | undefined;
     }[] | undefined;
     music?: string | undefined;
+    duckMusic?: boolean | undefined;
+    audioTargets?: {
+        musicDbfs: number;
+        voiceoverDbfs: number;
+    } | undefined;
+    revisions?: {
+        path: string;
+        sha256: string;
+    }[] | undefined;
+    cache?: boolean | undefined;
     sfx?: {
         file: string;
         atMs: number;

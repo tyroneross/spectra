@@ -217,6 +217,23 @@ public final class SpectraViewModel {
         }
     }
 
+    @discardableResult
+    public func checkCaptureReadiness() async -> Bool {
+        do {
+            let health = try await client.health(includePermissions: true)
+            let development = ProcessInfo.processInfo.environment["SPECTRA_HELPER_MODE"] == "development"
+            if let issue = health.recordingIssue(target: recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines), development: development) {
+                recoveryError = RecoveryError(title: "Recording setup needs attention", suggestion: issue)
+                return false
+            }
+            recoveryError = nil
+            return true
+        } catch {
+            recoveryError = RecoveryError.from(error, defaultTitle: "Cannot verify recording setup")
+            return false
+        }
+    }
+
     public func startSession() async {
         guard canStart, let repoPath = selectedRepoPath else { return }
         lastSavedRecordingPath = nil
@@ -224,6 +241,8 @@ public final class SpectraViewModel {
         defer { recordingTransition = false }
         lastErrorMessage = nil
         recoveryError = nil
+        let target = recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard await checkCaptureReadiness(), target == recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
         // Ask only after Start, never merely for opening the popover or a switch.
         if captureMicrophone {
             guard microphoneSupported else {
@@ -237,7 +256,6 @@ public final class SpectraViewModel {
             }
         }
         do {
-            let target = recordingTarget.trimmingCharacters(in: .whitespacesAndNewlines)
             let data = try await client.callTool(name: "spectra_connect", arguments: [
                 "target": target, "repoPath": repoPath, "record": true,
             ])

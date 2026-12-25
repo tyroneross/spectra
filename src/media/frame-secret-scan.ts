@@ -22,7 +22,7 @@ import { detectFfmpeg } from './ffmpeg.js'
 export interface OcrEngine {
   name: string
   available(): Promise<boolean>
-  recognize(pngPath: string): Promise<string>
+  recognize(pngPath: string, signal?: AbortSignal): Promise<string>
 }
 
 /**
@@ -36,7 +36,7 @@ export class TesseractOcrEngine implements OcrEngine {
   private resolveBinary(): string | null {
     if (this.binaryPath !== undefined) return this.binaryPath
     try {
-      const found = execSync('which tesseract', { stdio: 'pipe' }).toString().trim()
+      const found = execSync('which tesseract', { stdio: 'pipe', timeout: 5000 }).toString().trim()
       this.binaryPath = found.length > 0 ? found : null
     } catch {
       this.binaryPath = null
@@ -56,11 +56,11 @@ export class TesseractOcrEngine implements OcrEngine {
     }
   }
 
-  async recognize(pngPath: string): Promise<string> {
+  async recognize(pngPath: string, signal?: AbortSignal): Promise<string> {
     const bin = this.resolveBinary()
     if (!bin) throw new Error('tesseract binary not found on PATH')
     return new Promise((resolvePromise, reject) => {
-      const proc = spawn(bin, [pngPath, 'stdout', '--psm', '6'], { stdio: 'pipe' })
+      const proc = spawn(bin, [pngPath, 'stdout', '--psm', '6'], { stdio: 'pipe', timeout: 30000, signal })
       const stdoutChunks: Buffer[] = []
       const stderrChunks: Buffer[] = []
       proc.stdout?.on('data', (chunk: Buffer) => stdoutChunks.push(chunk))
@@ -424,9 +424,9 @@ export class FfmpegUnavailableError extends Error {
   readonly code = 'FFMPEG_UNAVAILABLE'
 }
 
-async function runFfmpeg(ffmpegPath: string, args: string[]): Promise<void> {
+async function runFfmpeg(ffmpegPath: string, args: string[], signal?: AbortSignal): Promise<void> {
   return new Promise((resolvePromise, reject) => {
-    const proc = spawn(ffmpegPath, args, { stdio: 'pipe' })
+    const proc = spawn(ffmpegPath, args, { stdio: 'pipe', timeout: 120000, signal })
     const stderrChunks: Buffer[] = []
     proc.stderr?.on('data', (chunk: Buffer) => stderrChunks.push(chunk))
     proc.on('close', (code) => {
@@ -447,10 +447,17 @@ async function runFfmpeg(ffmpegPath: string, args: string[]): Promise<void> {
  */
 export async function sampleFrames(
   input: string,
-  opts: { fps?: number; outDir: string; maxFrames?: number; rangesMs?: FrameScanRange[] },
+  opts: { fps?: number; outDir: string; selection?: FrameSelection; signal?: AbortSignal; maxFrames?: number; rangesMs?: FrameScanRange[] },
 ): Promise<SampledFrame[]> {
   const fps = opts.fps ?? 1
   const ranges = validateRanges(opts.rangesMs)
+  if (opts.selection) {
+    const { indices, sourceFps } = opts.selection
+    if (ranges.length || !Number.isFinite(sourceFps) || sourceFps <= 0 || !indices.length ||
+        indices.length > 600 || indices.some((n,i) => !Number.isSafeInteger(n) || n < 0 || (i > 0 && n <= indices[i-1]))) {
+      throw new FrameScanInputError('Invalid frame selection')
+    }
+  }
 
   if (isImageFile(input)) {
     return [{ path: input, index: 0, tMs: 0 }]
@@ -472,11 +479,12 @@ export async function sampleFrames(
       '-y',
       ...(range ? ['-ss', String(range.startMs / 1000), '-t', String((range.endMs - range.startMs) / 1000)] : []),
       '-i', input,
-      '-vf', `fps=${fps},scale=1920:-2`,
+      ...(opts.selection ? ['-vf', `select='${opts.selection.indices.map(n => 'eq(n,' + n + ')').join('+')}',scale=1920:-2`, '-fps_mode', 'vfr'] :
+        ['-vf', `fps=${fps},scale=1920:-2`]),
       ...(opts.maxFrames ? ['-frames:v', String(opts.maxFrames)] : []),
       pattern,
     ]
-    await runFfmpeg(ffmpegPath, args)
+    await runFfmpeg(ffmpegPath, args, opts.signal)
 
     const files = (await readdir(rangeDir))
       .filter((file) => file.startsWith('frame-') && file.endsWith('.png'))
@@ -485,7 +493,7 @@ export async function sampleFrames(
       sampled.push({
         path: join(rangeDir, file),
         index: sampled.length,
-        tMs: Math.round((range?.startMs ?? 0) + (localIndex / fps) * 1000),
+        tMs: opts.selection ? Math.round(opts.selection.indices[localIndex] * 1000 / opts.selection.sourceFps) : Math.round((range?.startMs ?? 0) + (localIndex / fps) * 1000),
       })
     }
   }
@@ -538,6 +546,8 @@ function computeVerdict(findings: FrameFinding[]): FrameScanVerdict {
   return 'clean'
 }
 
+interface FrameSelection { indices: number[]; sourceFps: number }
+
 export async function scanFrames(
   input: string,
   opts: {
@@ -546,6 +556,8 @@ export async function scanFrames(
     patterns?: SecretPattern[]
     allow?: RegExp[]
     workDir?: string
+    selection?: FrameSelection
+    signal?: AbortSignal
     rangesMs?: FrameScanRange[]
   } = {},
 ): Promise<FrameScanReport> {
@@ -579,12 +591,14 @@ export async function scanFrames(
 
   await mkdir(workDir, { recursive: true })
   const frameDir = await mkdtemp(join(workDir, 'run-'))
-  const frames = await sampleFrames(input, { fps, outDir: frameDir, rangesMs: opts.rangesMs })
+  opts.signal?.throwIfAborted()
+  const frames = await sampleFrames(input, { fps, outDir: frameDir, rangesMs: opts.rangesMs, selection: opts.selection, signal: opts.signal })
   const findings: FrameFinding[] = []
   let longLines = 0
 
   for (const frame of frames) {
-    const text = await engine.recognize(frame.path)
+    opts.signal?.throwIfAborted()
+    const text = await engine.recognize(frame.path, opts.signal)
     const result = scanOcrTextDetailed(text, { patterns: opts.patterns, allow: opts.allow })
     longLines += result.longLines
     for (const hit of result.findings) {

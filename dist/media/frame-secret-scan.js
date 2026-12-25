@@ -26,7 +26,7 @@ export class TesseractOcrEngine {
         if (this.binaryPath !== undefined)
             return this.binaryPath;
         try {
-            const found = execSync('which tesseract', { stdio: 'pipe' }).toString().trim();
+            const found = execSync('which tesseract', { stdio: 'pipe', timeout: 5000 }).toString().trim();
             this.binaryPath = found.length > 0 ? found : null;
         }
         catch {
@@ -46,12 +46,12 @@ export class TesseractOcrEngine {
             return false;
         }
     }
-    async recognize(pngPath) {
+    async recognize(pngPath, signal) {
         const bin = this.resolveBinary();
         if (!bin)
             throw new Error('tesseract binary not found on PATH');
         return new Promise((resolvePromise, reject) => {
-            const proc = spawn(bin, [pngPath, 'stdout', '--psm', '6'], { stdio: 'pipe' });
+            const proc = spawn(bin, [pngPath, 'stdout', '--psm', '6'], { stdio: 'pipe', timeout: 30000, signal });
             const stdoutChunks = [];
             const stderrChunks = [];
             proc.stdout?.on('data', (chunk) => stdoutChunks.push(chunk));
@@ -339,9 +339,9 @@ export class FrameScanInputError extends Error {
 export class FfmpegUnavailableError extends Error {
     code = 'FFMPEG_UNAVAILABLE';
 }
-async function runFfmpeg(ffmpegPath, args) {
+async function runFfmpeg(ffmpegPath, args, signal) {
     return new Promise((resolvePromise, reject) => {
-        const proc = spawn(ffmpegPath, args, { stdio: 'pipe' });
+        const proc = spawn(ffmpegPath, args, { stdio: 'pipe', timeout: 120000, signal });
         const stderrChunks = [];
         proc.stderr?.on('data', (chunk) => stderrChunks.push(chunk));
         proc.on('close', (code) => {
@@ -363,6 +363,13 @@ async function runFfmpeg(ffmpegPath, args) {
 export async function sampleFrames(input, opts) {
     const fps = opts.fps ?? 1;
     const ranges = validateRanges(opts.rangesMs);
+    if (opts.selection) {
+        const { indices, sourceFps } = opts.selection;
+        if (ranges.length || !Number.isFinite(sourceFps) || sourceFps <= 0 || !indices.length ||
+            indices.length > 600 || indices.some((n, i) => !Number.isSafeInteger(n) || n < 0 || (i > 0 && n <= indices[i - 1]))) {
+            throw new FrameScanInputError('Invalid frame selection');
+        }
+    }
     if (isImageFile(input)) {
         return [{ path: input, index: 0, tMs: 0 }];
     }
@@ -380,11 +387,12 @@ export async function sampleFrames(input, opts) {
             '-y',
             ...(range ? ['-ss', String(range.startMs / 1000), '-t', String((range.endMs - range.startMs) / 1000)] : []),
             '-i', input,
-            '-vf', `fps=${fps},scale=1920:-2`,
+            ...(opts.selection ? ['-vf', `select='${opts.selection.indices.map(n => 'eq(n,' + n + ')').join('+')}',scale=1920:-2`, '-fps_mode', 'vfr'] :
+                ['-vf', `fps=${fps},scale=1920:-2`]),
             ...(opts.maxFrames ? ['-frames:v', String(opts.maxFrames)] : []),
             pattern,
         ];
-        await runFfmpeg(ffmpegPath, args);
+        await runFfmpeg(ffmpegPath, args, opts.signal);
         const files = (await readdir(rangeDir))
             .filter((file) => file.startsWith('frame-') && file.endsWith('.png'))
             .sort();
@@ -392,7 +400,7 @@ export async function sampleFrames(input, opts) {
             sampled.push({
                 path: join(rangeDir, file),
                 index: sampled.length,
-                tMs: Math.round((range?.startMs ?? 0) + (localIndex / fps) * 1000),
+                tMs: opts.selection ? Math.round(opts.selection.indices[localIndex] * 1000 / opts.selection.sourceFps) : Math.round((range?.startMs ?? 0) + (localIndex / fps) * 1000),
             });
         }
     }
@@ -448,11 +456,13 @@ export async function scanFrames(input, opts = {}) {
     }
     await mkdir(workDir, { recursive: true });
     const frameDir = await mkdtemp(join(workDir, 'run-'));
-    const frames = await sampleFrames(input, { fps, outDir: frameDir, rangesMs: opts.rangesMs });
+    opts.signal?.throwIfAborted();
+    const frames = await sampleFrames(input, { fps, outDir: frameDir, rangesMs: opts.rangesMs, selection: opts.selection, signal: opts.signal });
     const findings = [];
     let longLines = 0;
     for (const frame of frames) {
-        const text = await engine.recognize(frame.path);
+        opts.signal?.throwIfAborted();
+        const text = await engine.recognize(frame.path, opts.signal);
         const result = scanOcrTextDetailed(text, { patterns: opts.patterns, allow: opts.allow });
         longLines += result.longLines;
         for (const hit of result.findings) {
