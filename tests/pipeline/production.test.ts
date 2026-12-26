@@ -73,22 +73,25 @@ describe.skipIf(!detectFfmpeg())('production render', () => {
   it('lowers music during narration and supports disabling ducking', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'spectra-duck-')); dirs.push(dir)
     const voice = join(dir, 'voice.wav'), music = join(dir, 'music.wav')
-    await ffmpeg(['-f', 'lavfi', '-i', 'sine=frequency=1000:duration=1', '-af', 'volume=3,apad=whole_dur=2', voice])
+    await ffmpeg(['-f', 'lavfi', '-i', 'sine=frequency=1000:duration=1', '-af', 'volume=3', voice])
     await ffmpeg(['-f', 'lavfi', '-i', 'sine=frequency=200:duration=2', music])
     const level = async (duckMusic: boolean) => {
       const args = buildMixedAudioArgs({ base: { kind: 'voiceover', inputIndex: 0 }, music, sfx: [], nextInputIndex: 1, videoDurationSec: 2, duckMusic })
       const pcm = join(dir, `${duckMusic}.f32`)
       await ffmpeg(['-i', voice, ...args.inputArgs, '-filter_complex', `${args.filter};[aout]bandpass=f=200:width_type=h:width=60[filtered]`, '-map', '[filtered]', '-ac', '1', '-ar', '48000', '-f', 'f32le', pcm])
       const data = await readFile(pcm)
+      expect(data.length).toBe(2 * 48000 * 4)
       const rms = (start: number, end: number) => {
         let sum = 0
         for (let i = start; i < end; i++) { const v = data.readFloatLE(i * 4); sum += v * v }
         return Math.sqrt(sum / (end - start))
       }
-      return { speech: rms(12000,40000), after: rms(80000,92000) }
+      return { speech: rms(12000,40000), after: rms(80000,92000), tail: rms(93600,96000) }
     }
     const on = await level(true), off = await level(false)
     expect(on.speech).toBeLessThan(off.speech * 0.5)
     expect(on.after).toBeGreaterThan(off.after * 0.95)
+    expect(off.tail).toBeGreaterThan(0.08)
+    expect(on.tail).toBeGreaterThan(off.tail * 0.95)
   }, 30_000)
 })

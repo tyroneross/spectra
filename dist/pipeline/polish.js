@@ -654,7 +654,12 @@ export function buildMixedAudioArgs(opts) {
     }
     if (bedLabel && baseLabel && opts.base.kind === 'voiceover' && opts.duckMusic === true) {
         chains.push(`${baseLabel}asplit=2[avoiceduck][avoiceout]`);
-        chains.push(`${bedLabel}[avoiceduck]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=180[avoicebed]`);
+        // A sidechain input reaching EOF can end compression before the last
+        // music frames are consumed. Feed silence on both inputs until the
+        // final atrim closes the mix at the video boundary.
+        chains.push(`${bedLabel}apad[avoicemusic]`);
+        chains.push('[avoiceduck]apad[avoicekey]');
+        chains.push(`[avoicemusic][avoicekey]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=180[avoicebed]`);
         baseLabel = '[avoiceout]';
         bedLabel = '[avoicebed]';
     }

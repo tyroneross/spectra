@@ -96,6 +96,12 @@ async function main(): Promise<void> {
 
   const api = new ConformanceCoreApi({
     context: ctx,
+    // The recorded daemon is in a healthy GUI session, even when the
+    // replay runner itself starts under SSH or a headless CI agent.
+    healthProbe: {
+      aquaSessionProbe: async () => true,
+      windowServerProbe: async aqua => ({ connected: aqua }),
+    },
     windowListProvider: fakeWindowListProvider,
     singleWindowRecordingRunner: fakeSingleWindowRecordingRunner(),
     recordCompositeWorker: fakeRecordCompositeWorker,
