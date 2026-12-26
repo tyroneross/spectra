@@ -694,14 +694,12 @@ export function compileTestApp(): string {
     .filter(f => f.endsWith('.swift'))
     .map(f => join(testAppDir, f))
 
-  const cmd = [
-    'swiftc', ...files,
+  execFileSync('swiftc', [
+    '-parse-as-library', ...files,
     '-framework', 'SwiftUI',
     '-framework', 'AppKit',
     '-o', TEST_APP_PATH,
-  ].join(' ')
-
-  execSync(cmd, { stdio: 'pipe' })
+  ], { stdio: 'pipe' })
   return TEST_APP_PATH
 }
 

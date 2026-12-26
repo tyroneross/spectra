@@ -46,7 +46,7 @@
     "build:cursor-sampler": "bash scripts/build-swift-helper.sh \"$HOME/.spectra/bin/spectra-cursor-sampler\" native/swift/cursor-sampler/*.swift -framework Foundation -framework ApplicationServices -framework AppKit -framework CoreGraphics",
     "build:text-render": "bash scripts/build-swift-helper.sh \"$HOME/.spectra/bin/spectra-text-render\" native/swift/text-render/*.swift -framework Foundation -framework CoreGraphics -framework CoreText -framework CoreImage -framework ImageIO -framework UniformTypeIdentifiers",
     "build:window-bounds": "bash scripts/build-swift-helper.sh \"$HOME/.spectra/bin/spectra-window-bounds\" native/swift/window-bounds/*.swift -framework Foundation -framework AppKit -framework CoreGraphics",
-    "build:test-app": "swiftc native/swift/TestApp/TestApp.swift -framework SwiftUI -framework AppKit -o $HOME/.spectra/bin/spectra-test-app",
+    "build:test-app": "mkdir -p \"$HOME/.spectra/bin\" && swiftc -parse-as-library native/swift/TestApp/TestApp.swift -framework SwiftUI -framework AppKit -o \"$HOME/.spectra/bin/spectra-test-app\"",
     "daemon": "node dist/cli/index.js daemon",
     "test": "vitest run",
     "test:watch": "vitest",

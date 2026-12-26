@@ -634,13 +634,12 @@ export function compileTestApp() {
     const files = readdirSync(testAppDir)
         .filter(f => f.endsWith('.swift'))
         .map(f => join(testAppDir, f));
-    const cmd = [
-        'swiftc', ...files,
+    execFileSync('swiftc', [
+        '-parse-as-library', ...files,
         '-framework', 'SwiftUI',
         '-framework', 'AppKit',
         '-o', TEST_APP_PATH,
-    ].join(' ');
-    execSync(cmd, { stdio: 'pipe' });
+    ], { stdio: 'pipe' });
     return TEST_APP_PATH;
 }
 export { BINARY_PATH, BIN_DIR, COMPOSITE_BINARY_PATH, CURSOR_SAMPLER_BINARY_PATH, DAEMON_LAUNCHER_PATH, SCREEN_RECORDING_PREFLIGHT_PATH, TEST_APP_PATH, TEXT_RENDER_BINARY_PATH, };
